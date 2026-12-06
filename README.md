@@ -45,4 +45,7 @@ Interest emails live in PostHog: filter `interest_submitted` events and export t
   WebAssembly with a seeded Library, nothing persisted or uploaded). To update it, build it in
   the app repo and replace this folder with its `dist-demo/`. `src/components/AppDemo.tsx`
   embeds it and answers its notices (import, buy…) with a trial or Buy button.
+- The match in the demo and screenshots is "Eigen Ito in 2012 BJJ Mundials Purple Belt, 2nd
+  Fight" by triforcebjj (https://youtu.be/GpNUbBoYa2s), CC BY: `VideoCredit` in `AppDemo.tsx`
+  credits it under the demo and in the footer. Keep it wherever the footage appears.
 - New events: `demo_opened`, `demo_screen`, `demo_notice` (`notice`: import, buy, relink, folder, licence).

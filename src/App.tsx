@@ -4,7 +4,7 @@ import { BorderBeam } from "@/components/magicui/border-beam";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
-import { AppScreenshot, LiveDemo } from "@/components/AppDemo";
+import { AppScreenshot, LiveDemo, VideoCredit } from "@/components/AppDemo";
 import { InterestForm, presetInterest } from "@/components/Interest";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
@@ -465,12 +465,15 @@ function Footer() {
           <img src="/icon.svg" alt="" className="size-5" />
           <span>Mitori · <a className="hover:text-fg" href={`mailto:${CONTACT}`}>{CONTACT}</a></span>
         </div>
-        <p className="max-w-xl">
-          Mitori includes <a className="underline hover:text-fg" href="https://ffmpeg.org">ffmpeg</a> under the{" "}
-          <a className="underline hover:text-fg" href={FFMPEG_LICENSE}>GNU GPL v3</a>. Where to get its complete source is in{" "}
-          <a className="underline hover:text-fg" href={FFMPEG_NOTICE}>this notice</a>, also in the{" "}
-          <code>licenses</code> folder of the installed app.
-        </p>
+        <div className="max-w-xl space-y-3">
+          <p>
+            Mitori includes <a className="underline hover:text-fg" href="https://ffmpeg.org">ffmpeg</a> under the{" "}
+            <a className="underline hover:text-fg" href={FFMPEG_LICENSE}>GNU GPL v3</a>. Where to get its complete source is in{" "}
+            <a className="underline hover:text-fg" href={FFMPEG_NOTICE}>this notice</a>, also in the{" "}
+            <code>licenses</code> folder of the installed app.
+          </p>
+          <VideoCredit />
+        </div>
       </div>
     </footer>
   );

@@ -36,6 +36,21 @@ function AppWindow({ title, children, className }: { title: string; children: Re
   );
 }
 
+/** The match in the demo and the screenshots is CC BY: this credit must stay wherever they appear. */
+export function VideoCredit({ className }: { className?: string }) {
+  return (
+    <p className={className}>
+      Match video:{" "}
+      <a className="underline hover:text-fg" href="https://youtu.be/GpNUbBoYa2s">
+        "Eigen Ito in 2012 BJJ Mundials Purple Belt, 2nd Fight"
+      </a>{" "}
+      by triforcebjj, under{" "}
+      <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scaled and
+      re-encoded without sound. The Matches, names and notes around it are made up.
+    </p>
+  );
+}
+
 /** A screenshot of the app in its window. */
 export function AppScreenshot({ screen, className, eager }: { screen: Screen; className?: string; eager?: boolean }) {
   const { title, alt, src } = SCREENS[screen];
@@ -201,6 +216,7 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
             : "The real app, with a made-up Library. On a computer you can open it right here, no download needed."}
         </p>
       )}
+      <VideoCredit className="mt-2 text-xs text-muted" />
     </div>
   );
 }

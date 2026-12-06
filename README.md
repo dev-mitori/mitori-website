@@ -1,9 +1,32 @@
 # getmitori.com
 
-Mitori's website: one static page served by GitHub Pages at https://getmitori.com.
+Mitori's website: a one-page landing and waitlist page, built with Vite, React, Tailwind CSS and [Magic UI](https://magicui.design) components, deployed to GitHub Pages at https://getmitori.com by `.github/workflows/deploy.yml` on every push to `main`. In the repository's Pages settings, *Source* must be **GitHub Actions**.
 
-It reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes. A new release needs no change here. Without JavaScript the button still forwards to the current download.
+```sh
+npm ci
+npm run dev       # http://localhost:5173
+npm run build     # into dist/
+```
 
-Preview locally with any static server, e.g. `python -m http.server`, then open http://localhost:8000.
+The page follows the waitlist outline in the "Mitori offer and price proposal" doc: hero with waitlist sign-up, the problem, how it works, built for grappling, pricing, privacy, download, FAQ. Prices live in `src/lib/offer.ts` (visitors in the Americas see dollars, everyone else euros incl. VAT).
 
-Analytics: PostHog web analytics (EU, the same project as the app), only on getmitori.com, so local previews send nothing. It runs cookieless (no cookies or storage, so no consent banner), which needs *cookieless server hash mode* on in the project's settings. Pageviews come by themselves; the download button sends `download_clicked` with the version and package. Events carry `app: website`, the app's `app: desktop`.
+**Download.** The page reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes (`src/lib/release.ts`). A new release needs no change here. Without JavaScript or the feed, the button still forwards to the current download.
+
+**Magic UI.** Components are copied into `src/components/magicui/` from the Magic UI registry, as the shadcn CLI would; their keyframes are at the end of `src/index.css`. To add one: `npx shadcn@latest add "https://magicui.design/r/<name>.json"`, or copy its source from the registry.
+
+**Screens.** The how-it-works pictures are drawn in `src/components/Mocks.tsx` until real screenshots replace them.
+
+## Analytics
+
+PostHog web analytics (EU, the same project as the app), only on getmitori.com, so local previews send nothing (in `npm run dev` events are logged to the console instead). It runs cookieless (no cookies or storage, so no consent banner), which needs *cookieless server hash mode* on in the project's settings. Pageviews come by themselves. Events carry `app: website`, the app's `app: desktop`.
+
+| Event | When | Properties |
+|---|---|---|
+| `waitlist_joined` | the sign-up form is sent | `email`, `placement` (hero, pricing), `currency`, `wants_mac`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence` |
+| `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence` | with `waitlist_joined`, one per ticked box | `email`, `placement` |
+| `waitlist_feedback` | the thank-you question is answered | `email`, `answer`, `wants_call` |
+| `download_clicked` | the download button | `version`, `package` (exe, msix) |
+| `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ | |
+| `faq_opened` | a FAQ answer is opened | `question` |
+
+The waitlist lives in PostHog: filter `waitlist_joined` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead.

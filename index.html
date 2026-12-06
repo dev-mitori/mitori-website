@@ -1,47 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mitori: study your grappling Matches</title>
-  <meta name="description" content="Mitori is a Windows app for studying your recorded Jiu-Jitsu and grappling Matches: mark what happened, what worked, and what to work on.">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="icon" href="icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="icon.png">
-  <style>
-    :root {
-      --bg: #fbfbfc; --text: #1c1c1f; --muted: #66666d; --line: #e4e4e8;
-      --accent: #6d56d8; --accent-hover: #5a44bf;
-      color-scheme: light dark;
-      font: 16px/1.55 system-ui, "Segoe UI", sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #151517; --text: #ececef; --muted: #9d9da5; --line: #2b2b30; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    main { max-width: 44rem; margin: 0 auto; padding: 4rem 1.5rem 3rem; }
-    header { display: flex; align-items: center; gap: .75rem; margin-bottom: 3rem; }
-    header img { width: 40px; height: 40px; }
-    header span { font-weight: 650; font-size: 1.25rem; }
-    h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.15; margin: 0 0 1rem; letter-spacing: -.01em; }
-    .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 2rem; }
-    .download { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
-      font-weight: 600; padding: .8rem 1.4rem; border-radius: 8px; }
-    .download:hover, .download:focus-visible { background: var(--accent-hover); }
-    .download:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .needs { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
-    section { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-    h2 { font-size: 1.2rem; margin: 0 0 1rem; }
-    ol, ul { padding-left: 1.25rem; margin: 0; }
-    li + li { margin-top: .5rem; }
-    footer { max-width: 44rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; color: var(--muted); font-size: .85rem; }
-    footer a, section a { color: inherit; }
-    .release { color: var(--muted); font-size: .9rem; margin: .75rem 0 0; }
-    #notes li { color: var(--text); }
-    code { font: .9em ui-monospace, Consolas, monospace; }
-    [hidden] { display: none !important; }
-  </style>
+  <title>Mitori: study your recorded grappling Matches</title>
+  <meta name="description" content="Mitori is a Windows app for Jiu-Jitsu and grappling athletes: mark what happened in your recorded Matches, see what works for you, and keep a short list of what to work on. Your videos stay on your computer.">
+  <meta property="og:title" content="Mitori: study your recorded Matches">
+  <meta property="og:description" content="Mark what happened, see what works, keep a short list of what to work on. A Windows app for grapplers. Your videos stay on your computer.">
+  <meta property="og:url" content="https://getmitori.com/">
+  <meta property="og:image" content="https://getmitori.com/icon.png">
+  <meta name="theme-color" content="#0b0b0f">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon.png">
   <script>
     // PostHog web analytics: getmitori.com only, so local previews never report.
     // Cookieless (no cookies or storage, no consent banner): the project's
@@ -59,111 +30,14 @@
   </script>
 </head>
 <body>
-  <main>
-    <header>
-      <img src="icon.svg" alt="">
-      <span>Mitori</span>
-    </header>
-
-    <h1>Study your recorded Matches.</h1>
-    <p class="lead">
-      Mitori is a Windows app for Jiu-Jitsu and grappling athletes. Mark what happened in each Match,
-      what worked and what didn't, and keep a short list of what to work on next.
-      Your videos stay on your computer.
-    </p>
-
-    <!-- Without JavaScript, the link still forwards to the current download. -->
-    <a class="download" id="download" href="https://updates.getmitori.com/stable/download/">Download for Windows</a>
-    <p class="release" id="release" hidden></p>
-    <p class="needs">Windows 10 (version 2004 or newer) or Windows 11.</p>
-
-    <section>
-      <h2>Installing</h2>
-      <ol id="install-exe">
-        <li>Your browser downloads Mitori's installer. Open it.</li>
-        <li>Mitori is not signed yet, so Windows may say it protected your PC:
-          choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
-        <li>Mitori installs, starts, and asks where to keep your Library of videos.</li>
-      </ol>
-      <ol id="install-msix" hidden>
-        <li>Your browser downloads <code>Mitori.appinstaller</code>. Open it.</li>
-        <li>Windows shows Mitori's publisher: choose <strong>Install</strong>.</li>
-        <li>Mitori starts and asks where to keep your Library of videos.</li>
-      </ol>
-      <p class="needs">Mitori updates itself: when a new version is ready, it asks before installing it.</p>
-    </section>
-
-    <section id="whats-new" hidden>
-      <h2 id="whats-new-title">What's new</h2>
-      <ul id="notes"></ul>
-    </section>
-
-    <section>
-      <h2>What it does</h2>
-      <ul>
-        <li>Imports your phone or camera footage and makes it frame-accurate to scrub through.</li>
-        <li>Marks positions, techniques, scores and mistakes on the timeline of each Match.</li>
-        <li>Shows which techniques work for you, and plays the moments behind every number.</li>
-      </ul>
-    </section>
-  </main>
-
-  <footer>
-    Mitori includes <a href="https://ffmpeg.org">ffmpeg</a> under the
-    <a href="https://github.com/dev-mitori/mitori-releases/releases/latest/download/ffmpeg-LICENSE.txt">GNU GPL v3</a>.
-    Where to get its complete source is in
-    <a href="https://github.com/dev-mitori/mitori-releases/releases/latest/download/ffmpeg-NOTICE.txt">this notice</a>,
-    also in the <code>licenses</code> folder of the installed app.
-  </footer>
-
-  <script>
-    // The current release, as installed apps see it: publishing a release in
-    // dev-mitori/mitori-releases writes this file, so the page never needs a change.
-    const FEED = "https://updates.getmitori.com/stable/latest.json";
-    const APP_INSTALLER = "https://updates.getmitori.com/stable/Mitori.appinstaller";
-
-    const escape = (text) => text.replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    // The notes are a few Markdown bullets: **bold** and `code` are all they use.
-    const inline = (text) => escape(text)
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/`(.+?)`/g, "<code>$1</code>");
-
-    // What was downloaded, for PostHog: filled in once the feed answers.
-    const download = { version: null, package: null };
-    document.getElementById("download").addEventListener("click", () => {
-      window.posthog?.capture("download_clicked", download, { transport: "sendBeacon" });
-    });
-
-    fetch(FEED, { cache: "no-cache" })
-      .then((response) => response.ok ? response.json() : Promise.reject(response.status))
-      .then((release) => {
-        const msix = /\.msix$/i.test(new URL(release.url).pathname);
-        const link = document.getElementById("download");
-        link.href = msix ? APP_INSTALLER : release.url;
-        link.textContent = `Download Mitori ${release.version} for Windows`;
-        download.version = release.version;
-        download.package = msix ? "msix" : "exe";
-
-        const date = new Date(release.pubDate).toLocaleDateString("en", { dateStyle: "long" });
-        const info = document.getElementById("release");
-        info.textContent = `Version ${release.version}, released ${date}.`;
-        info.hidden = false;
-
-        document.getElementById("install-exe").hidden = msix;
-        document.getElementById("install-msix").hidden = !msix;
-
-        const bullets = release.notes.split(/\r?\n/)
-          .map((line) => line.match(/^\s*[-*]\s+(.*)/))
-          .filter(Boolean)
-          .map(([, text]) => `<li>${inline(text)}</li>`);
-        if (bullets.length) {
-          document.getElementById("whats-new-title").textContent = `What's new in ${release.version}`;
-          document.getElementById("notes").innerHTML = bullets.join("");
-          document.getElementById("whats-new").hidden = false;
-        }
-      })
-      .catch(() => { /* The link already forwards to the current download. */ });
-  </script>
+  <div id="root">
+    <noscript>
+      <p style="font-family:system-ui;max-width:40rem;margin:4rem auto;padding:0 1.5rem;color:#ececef">
+        Mitori is a Windows app for studying your recorded Jiu-Jitsu and grappling Matches.
+        <a style="color:#8b74f0" href="https://updates.getmitori.com/stable/download/">Download for Windows</a>.
+      </p>
+    </noscript>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

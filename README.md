@@ -1,9 +1,54 @@
 # getmitori.com
 
-Mitori's website: one static page served by GitHub Pages at https://getmitori.com.
+Mitori's website: a one-page landing page that sells the licence, built with Vite, React, Tailwind CSS and [Magic UI](https://magicui.design) components, deployed to GitHub Pages at https://getmitori.com by `.github/workflows/deploy.yml` on every push to `main`. In the repository's Pages settings, *Source* must be **GitHub Actions**.
 
-It reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes. A new release needs no change here. Without JavaScript the button still forwards to the current download.
+```sh
+npm ci
+npm run dev       # http://localhost:5173
+npm run build     # into dist/
+```
 
-Preview locally with any static server, e.g. `python -m http.server`, then open http://localhost:8000.
+The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts`; when the founder discount is used up, set `FOUNDER_OPEN` to false there and the page shows the full price everywhere (visitors in the Americas see dollars, everyone else euros incl. VAT).
 
-Analytics: PostHog web analytics (EU, the same project as the app), only on getmitori.com, so local previews send nothing. It runs cookieless (no cookies or storage, so no consent banner), which needs *cookieless server hash mode* on in the project's settings. Pageviews come by themselves; the download button sends `download_clicked` with the version and package. Events carry `app: website`, the app's `app: desktop`.
+**After buying.** Polar's checkout link sends buyers to `https://getmitori.com/thanks/?checkout_id={CHECKOUT_ID}` (success URL; its return URL is `https://getmitori.com/#pricing`). `thanks/index.html` tells them where their key is and how to activate it.
+
+**Download.** The page reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes (`src/lib/release.ts`). A new release needs no change here. Without JavaScript or the feed, the button still forwards to the current download.
+
+**Magic UI.** Components are copied into `src/components/magicui/` from the Magic UI registry, as the shadcn CLI would; their keyframes are at the end of `src/index.css`. To add one: `npx shadcn@latest add "https://magicui.design/r/<name>.json"`, or copy its source from the registry.
+
+**Themes.** Light (the logo's cream, ink and red) and dark (ink with violet), following the system unless the visitor picks one in the header's switch. The colours are CSS variables in `src/index.css`, light by default and dark under `.dark` on `<html>`; a script in each HTML page applies the choice before first paint. The choice is kept in `localStorage` (`theme`), a preference the visitor sets themselves, so it needs no consent banner. The app drawings stay dark in both.
+
+**Screens.** The how-it-works pictures are drawn in `src/components/Mocks.tsx` until real screenshots replace them.
+
+## Analytics
+
+PostHog web analytics (EU, the same project as the app), only on getmitori.com, so local previews send nothing (in `npm run dev` events are logged to the console instead). It runs cookieless (no cookies or storage, so no consent banner), which needs *cookieless server hash mode* on in the project's settings. Pageviews come by themselves. Events carry `app: website`, the app's `app: desktop`.
+
+| Event | When | Properties |
+|---|---|---|
+| `buy_clicked` | a Buy button (to the Polar checkout) | `placement` (hero, pricing), `currency`, `price` |
+| `purchase_completed` | the thank-you page opens after a Polar checkout | `checkout_id` |
+| `download_clicked` | a download button | `version`, `package` (exe, msix), `placement` (hero, download, thanks) |
+| `interest_submitted` | the "Also interested?" form is sent | `email` (optional), `wants_call`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` |
+| `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` | with `interest_submitted`, one per ticked box | `email` |
+| `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ (ticks the Mac box) | |
+| `faq_opened` | a FAQ answer is opened | `question` |
+| `theme_changed` | the theme switch | `theme` (system, light, dark) |
+
+Interest emails live in PostHog: filter `interest_submitted` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead. Sales themselves are in Polar.
+
+## The app on the page
+
+- `public/screens/*.webp`: screenshots of the real app, taken from the browser demo at 1280×800 (2×)
+  by the app repo's `scripts/demo-screenshots.mjs`.
+- `public/demo/`: the real app running in the browser, a build of the app repo's frontend
+  (`npm run build:demo` there, which swaps its Tauri adapters for in-browser ones: SQLite in
+  WebAssembly with a seeded Library, nothing persisted or uploaded). Each app release opens a
+  pull request here (branch `demo/app-<tag>`, from the app repo's `website-demo.yml`) that
+  replaces `public/demo/` and `public/screens/`: check the screenshots and merge it.
+  `src/components/AppDemo.tsx` embeds the demo and answers its notices (import, buy…) with a
+  trial or Buy button.
+- The match in the demo and screenshots is "2021 BJJ NAGA Tournament, Best Match" by Josh's
+  Active Adventures (https://youtu.be/851V3cmB7i0), CC BY: `VideoCredit` in `AppDemo.tsx`
+  credits it under the demo and in the footer. Keep it wherever the footage appears.
+- New events: `demo_opened`, `demo_screen`, `demo_notice` (`notice`: import, buy, relink, folder, licence).

@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, "Segoe UI", sans-serif;
+  /* Light: the logo's cream, ink and red. Dark: ink with violet. Switched by .dark on <html>. */
+  --color-ink: #f1eee6;
+  --color-panel: #faf8f3;
+  --color-line: #ddd7ca;
+  --color-fg: #17171a;
+  --color-body: #34343a;
+  --color-soft: #55555c;
+  --color-muted: #75716a;
+  --color-accent: #d2302c;
+  --color-accent-strong: #b8241f;
+  /* shadcn tokens the Magic UI components read */
+  --color-background: #faf8f3;
+  --color-border: #ddd7ca;
+}
+
+:root {
+  --second: #17171a;
+  --glow: rgba(210, 48, 44, 0.14);
+  --card-glow: #f3dfd6;
+  --cta-from: #d2302c;
+  --cta-to: #a91f1b;
+  --cta-shimmer: #ffe3df;
+  color-scheme: light;
+}
+
+.dark {
+  --color-ink: #0b0b0f;
+  --color-panel: #121218;
+  --color-line: #24242d;
+  --color-fg: #f4f4f6;
+  --color-body: #d4d4d8;
+  --color-soft: #a1a1aa;
+  --color-muted: #9d9da8;
+  --color-accent: #8b74f0;
+  --color-accent-strong: #6d56d8;
+  --color-background: #111117;
+  --color-border: #24242d;
+  --second: #2dd4bf;
+  --glow: rgba(123, 98, 240, 0.28);
+  --card-glow: #1c1830;
+  --cta-from: #7b62f0;
+  --cta-to: #5a44bf;
+  --cta-shimmer: #e9e3ff;
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; background: var(--color-ink); color: var(--color-fg); }
+body { font-family: var(--font-sans); }
+
+@theme inline {
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-shine: shine var(--duration) infinite linear;
+
+  @keyframes shimmer-slide {
+    to { transform: translate(calc(100cqw - 100%), 0); }
+  }
+  @keyframes spin-around {
+    0% { transform: translateZ(0) rotate(0); }
+    15%, 35% { transform: translateZ(0) rotate(90deg); }
+    65%, 85% { transform: translateZ(0) rotate(270deg); }
+    100% { transform: translateZ(0) rotate(360deg); }
+  }
+  @keyframes shiny-text {
+    0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
+    30%, 60% { background-position: calc(100% + var(--shiny-width)) 0; }
+  }
+  @keyframes shine {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    to { background-position: 0% 0%; }
+  }
+}
+
+/* Magic UI animated theme toggler: the new theme is revealed by a growing clip-path. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-magicui-theme-vt="active"]::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration, 400ms);
+}
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root) { animation-duration: 0s; }
+}

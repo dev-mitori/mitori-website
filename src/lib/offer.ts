@@ -21,3 +21,7 @@ export const CONTACT = "hello@getmitori.com";
 // discount (€49, limited to the first 100 buyers) applied to it.
 export const CHECKOUT_URL = "https://buy.polar.sh/polar_cl_xYgv6hiTBTC6Gu5PRENtWvonfcSuzvxOCClO22TrtD1";
 export const FOUNDER_LIMIT = 100;
+/** Set to false once the founder discount is used up: the page then shows the full price everywhere. */
+export const FOUNDER_OPEN = true;
+/** What Buy costs right now. */
+export const buyPrice = FOUNDER_OPEN ? price.founder : price.licence;

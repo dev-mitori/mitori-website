@@ -8,7 +8,7 @@ npm run dev       # http://localhost:5173
 npm run build     # into dist/
 ```
 
-The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts` (visitors in the Americas see dollars, everyone else euros incl. VAT).
+The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts`; when the founder discount is used up, set `FOUNDER_OPEN` to false there and the page shows the full price everywhere (visitors in the Americas see dollars, everyone else euros incl. VAT).
 
 **After buying.** Polar's checkout link sends buyers to `https://getmitori.com/thanks/?checkout_id={CHECKOUT_ID}` (success URL; its return URL is `https://getmitori.com/#pricing`). `thanks/index.html` tells them where their key is and how to activate it.
 

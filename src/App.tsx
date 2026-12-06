@@ -8,7 +8,7 @@ import { AnalyticsMock, EditorMock, LibraryMock } from "@/components/Mocks";
 import { InterestForm, presetInterest } from "@/components/Interest";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { track } from "@/lib/analytics";
-import { CHECKOUT_URL, CONTACT, currency, FOUNDER_LIMIT, price, taxNote } from "@/lib/offer";
+import { buyPrice, CHECKOUT_URL, CONTACT, currency, FOUNDER_LIMIT, FOUNDER_OPEN, price, taxNote } from "@/lib/offer";
 import { DOWNLOAD_FALLBACK, useLatestRelease, type Release } from "@/lib/release";
 import { cn } from "@/lib/utils";
 
@@ -55,13 +55,13 @@ function BuyButton({ placement, className }: { placement: string; className?: st
   return (
     <a
       href={CHECKOUT_URL}
-      onClick={() => track("buy_clicked", { placement, currency, price: price.founder })}
+      onClick={() => track("buy_clicked", { placement, currency, price: buyPrice })}
       className={cn(
         "inline-flex h-12 items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 font-semibold text-white transition hover:border-accent hover:bg-accent/10",
         className,
       )}
     >
-      Buy for {price.founder}
+      Buy for {buyPrice}
     </a>
   );
 }
@@ -96,16 +96,18 @@ function Hero({ release }: { release: Release | null }) {
       />
       <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(40rem_24rem_at_50%_0%,rgba(123,98,240,0.28),transparent)]" />
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <BlurFade delay={0.05}>
-          <a
-            href="#pricing"
-            className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm transition hover:bg-white/10"
-          >
-            <AnimatedShinyText className="text-zinc-400">
-              ✦ Founder price {price.founder} for the first {FOUNDER_LIMIT} buyers
-            </AnimatedShinyText>
-          </a>
-        </BlurFade>
+        {FOUNDER_OPEN && (
+          <BlurFade delay={0.05}>
+            <a
+              href="#pricing"
+              className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm transition hover:bg-white/10"
+            >
+              <AnimatedShinyText className="text-zinc-400">
+                ✦ Founder price {price.founder} for the first {FOUNDER_LIMIT} buyers
+              </AnimatedShinyText>
+            </a>
+          </BlurFade>
+        )}
         <BlurFade delay={0.12}>
           <h1 className="mt-6 text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">
             Study your recorded Matches.
@@ -134,7 +136,8 @@ function Hero({ release }: { release: Release | null }) {
             <BuyButton placement="hero" />
           </div>
           <p className="mt-5 text-sm text-muted">
-            Windows 10 and 11. {price.founder} for the first {FOUNDER_LIMIT} buyers, then {price.licence}. 30-day refund.
+            Windows 10 and 11.{" "}
+            {FOUNDER_OPEN ? `${price.founder} for the first ${FOUNDER_LIMIT} buyers, then ${price.licence}.` : `${price.licence} once.`} 30-day refund.
           </p>
         </BlurFade>
       </div>
@@ -244,13 +247,23 @@ function Pricing() {
           <div className="relative overflow-hidden rounded-3xl border border-line bg-panel p-8">
             <ShineBorder shineColor={["#8b74f0", "#2dd4bf", "#8b74f0"]} borderWidth={1.5} duration={12} />
             <p className="font-medium text-zinc-300">Mitori licence</p>
-            <p className="mt-4 flex items-baseline gap-2">
-              <span className="text-6xl font-semibold tracking-tight text-white">{price.licence}</span>
-              <span className="text-muted">once, {taxNote}</span>
-            </p>
-            <p className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm text-violet-200">
-              <strong className="text-white">Founder price {price.founder}</strong> for the first {FOUNDER_LIMIT} buyers.
-            </p>
+            {FOUNDER_OPEN ? (
+              <>
+                <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-6xl font-semibold tracking-tight text-white">{price.founder}</span>
+                  <s className="text-3xl font-medium text-muted decoration-rose-400/80 decoration-2">{price.licence}</s>
+                  <span className="text-muted">once, {taxNote}</span>
+                </p>
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-sm font-medium text-violet-200">
+                  Founder price for the first {FOUNDER_LIMIT} buyers, then {price.licence}
+                </p>
+              </>
+            ) : (
+              <p className="mt-4 flex items-baseline gap-2">
+                <span className="text-6xl font-semibold tracking-tight text-white">{price.licence}</span>
+                <span className="text-muted">once, {taxNote}</span>
+              </p>
+            )}
             <ul className="mt-6 space-y-3">
               {points.map((point) => (
                 <li key={point} className="flex gap-3 text-zinc-300">

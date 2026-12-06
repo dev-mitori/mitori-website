@@ -11,7 +11,7 @@ const APP_HEIGHT = 800;
 
 export const SCREENS = {
   library: { title: "Library", alt: "Mitori's Library: a list of Matches with date, Opponent, Event and result", src: "/screens/library.webp", route: "#/" },
-  editor: { title: "vs Noel F.", alt: "Mitori's Match editor: the video, a scoreboard, and a timeline of Positions, Attempts, Score and Lessons", src: "/screens/editor.webp", route: "#/matches/15" },
+  editor: { title: "1st Round", alt: "Mitori's Match editor: the video, a scoreboard, and a timeline of Positions, Attempts, Score and Lessons", src: "/screens/editor.webp", route: "#/matches/15" },
   analytics: { title: "Analytics", alt: "Mitori's Analytics overview: win rate, record by method, points and Matches per month", src: "/screens/analytics.webp", route: "#/analytics" },
   workOn: { title: "Work-on", alt: "Mitori's Work-on list: Themes to fix and to expand", src: "/screens/work-on.webp", route: "#/work-on" },
 } as const;
@@ -46,7 +46,7 @@ export function VideoCredit({ className }: { className?: string }) {
       </a>{" "}
       by Josh's Active Adventures, under{" "}
       <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped,
-      scaled and re-encoded without sound. The Matches, names and notes around it are made up.
+      scaled and re-encoded without sound. Its annotations are real; the other Matches and all names are made up.
     </p>
   );
 }

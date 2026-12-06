@@ -16,6 +16,8 @@ The page follows the outline in the "Mitori offer and price proposal" doc, selli
 
 **Magic UI.** Components are copied into `src/components/magicui/` from the Magic UI registry, as the shadcn CLI would; their keyframes are at the end of `src/index.css`. To add one: `npx shadcn@latest add "https://magicui.design/r/<name>.json"`, or copy its source from the registry.
 
+**Themes.** Light (the logo's cream, ink and red) and dark (ink with violet), following the system unless the visitor picks one in the header's switch. The colours are CSS variables in `src/index.css`, light by default and dark under `.dark` on `<html>`; a script in each HTML page applies the choice before first paint. The choice is kept in `localStorage` (`theme`), a preference the visitor sets themselves, so it needs no consent banner. The app drawings stay dark in both.
+
 **Screens.** The how-it-works pictures are drawn in `src/components/Mocks.tsx` until real screenshots replace them.
 
 ## Analytics
@@ -31,5 +33,6 @@ PostHog web analytics (EU, the same project as the app), only on getmitori.com, 
 | `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` | with `interest_submitted`, one per ticked box | `email` |
 | `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ (ticks the Mac box) | |
 | `faq_opened` | a FAQ answer is opened | `question` |
+| `theme_changed` | the theme switch | `theme` (system, light, dark) |
 
 Interest emails live in PostHog: filter `interest_submitted` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead. Sales themselves are in Polar.

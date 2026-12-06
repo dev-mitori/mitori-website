@@ -50,9 +50,9 @@ export function InterestForm({ className }: { className?: string }) {
   if (sent) {
     return (
       <div role="status" className={cn("rounded-2xl border border-line bg-panel/80 p-6", className)}>
-        <p className="font-semibold text-white">Thank you, that helps decide what comes next.</p>
+        <p className="font-semibold text-fg">Thank you, that helps decide what comes next.</p>
         {analyticsBlocked() && (
-          <p className="mt-3 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">
+          <p className="mt-3 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
             Your browser blocked this from reaching us (often an ad blocker). Please email{" "}
             <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> instead.
           </p>
@@ -65,7 +65,7 @@ export function InterestForm({ className }: { className?: string }) {
     <form onSubmit={submit} className={cn("space-y-4", className)} aria-label="Also interested?">
       <div className="space-y-2.5">
         {INTERESTS.map(({ key, label }) => (
-          <label key={key} className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-300">
+          <label key={key} className="flex cursor-pointer items-start gap-2.5 text-sm text-body">
             <input
               type="checkbox"
               checked={interests[key]}
@@ -75,7 +75,7 @@ export function InterestForm({ className }: { className?: string }) {
             {label}
           </label>
         ))}
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-zinc-300">
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-body">
           <input type="checkbox" checked={call} onChange={(e) => setCall(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-accent" />
           I'm up for a 20-minute call about how I study my Matches
         </label>
@@ -90,12 +90,12 @@ export function InterestForm({ className }: { className?: string }) {
           placeholder={call || interests.interest_mac ? "you@example.com" : "you@example.com (optional)"}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-11 min-h-11 w-full rounded-full border border-line bg-ink px-5 text-sm text-white placeholder:text-muted/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 sm:flex-1"
+          className="h-11 min-h-11 w-full rounded-full border border-line bg-ink px-5 text-sm text-fg placeholder:text-muted/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 sm:flex-1"
         />
         <button
           type="submit"
           disabled={ticked.length === 0 && !call}
-          className="h-11 rounded-full bg-white px-5 text-sm font-semibold text-ink transition hover:bg-zinc-200 disabled:opacity-40"
+          className="h-11 rounded-full bg-fg px-5 text-sm font-semibold text-ink transition hover:opacity-85 disabled:opacity-40"
         >
           Send
         </button>

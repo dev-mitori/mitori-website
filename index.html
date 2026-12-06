@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,17 @@
   <meta property="og:description" content="Mark what happened, see what works, keep a short list of what to work on. A Windows app for grapplers. Your videos stay on your computer.">
   <meta property="og:url" content="https://getmitori.com/">
   <meta property="og:image" content="https://getmitori.com/icon.png">
-  <meta name="theme-color" content="#0b0b0f">
+  <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+  <script>
+    // Theme before first paint: the visitor's choice (light, dark) or else the system's.
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem("theme"); } catch (e) {}
+      var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon.png">
@@ -32,9 +42,9 @@
 <body>
   <div id="root">
     <noscript>
-      <p style="font-family:system-ui;max-width:40rem;margin:4rem auto;padding:0 1.5rem;color:#ececef">
+      <p style="font-family:system-ui;max-width:40rem;margin:4rem auto;padding:0 1.5rem">
         Mitori is a Windows app for studying your recorded Jiu-Jitsu and grappling Matches.
-        <a style="color:#8b74f0" href="https://updates.getmitori.com/stable/download/">Download for Windows</a>.
+        <a href="https://updates.getmitori.com/stable/download/">Download for Windows</a>.
       </p>
     </noscript>
   </div>

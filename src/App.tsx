@@ -6,6 +6,7 @@ import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { AnalyticsMock, EditorMock, LibraryMock } from "@/components/Mocks";
 import { InterestForm, presetInterest } from "@/components/Interest";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { track } from "@/lib/analytics";
 import { buyPrice, CHECKOUT_URL, CONTACT, currency, FOUNDER_LIMIT, FOUNDER_OPEN, price, taxNote } from "@/lib/offer";
@@ -18,7 +19,7 @@ const FFMPEG_NOTICE = "https://github.com/dev-mitori/mitori-releases/releases/la
 export function App() {
   const release = useLatestRelease();
   return (
-    <div className="min-h-screen overflow-x-clip bg-ink text-zinc-100 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-ink text-fg antialiased">
       <Nav />
       <main>
         <Hero release={release} />
@@ -40,7 +41,7 @@ function Section({ id, eyebrow, title, children, className }: { id?: string; eye
     <section id={id} className={cn("mx-auto max-w-6xl scroll-mt-20 px-6 py-24", className)}>
       <BlurFade inView>
         {eyebrow && <p className="mb-3 text-sm font-medium tracking-wide text-accent">{eyebrow}</p>}
-        <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">{title}</h2>
+        <h2 className="max-w-3xl text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{title}</h2>
       </BlurFade>
       <div className="mt-12">{children}</div>
     </section>
@@ -57,7 +58,7 @@ function BuyButton({ placement, className }: { placement: string; className?: st
       href={CHECKOUT_URL}
       onClick={() => track("buy_clicked", { placement, currency, price: buyPrice })}
       className={cn(
-        "inline-flex h-12 items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 font-semibold text-white transition hover:border-accent hover:bg-accent/10",
+        "inline-flex h-12 items-center justify-center rounded-full border border-fg/15 bg-fg/5 px-6 font-semibold text-fg transition hover:border-accent hover:bg-accent/10",
         className,
       )}
     >
@@ -68,19 +69,20 @@ function BuyButton({ placement, className }: { placement: string; className?: st
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/5 bg-ink/70 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b border-line bg-ink/70 backdrop-blur-lg">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="#top" className="flex items-center gap-2.5 font-semibold text-white">
+        <a href="#top" className="flex items-center gap-2.5 font-semibold text-fg">
           <img src="/icon.svg" alt="" className="size-7" />
           Mitori
         </a>
-        <div className="flex items-center gap-1 text-sm text-zinc-400 sm:gap-6">
-          <a className="hidden hover:text-white sm:inline" href="#how">How it works</a>
-          <a className="hidden hover:text-white sm:inline" href="#pricing">Pricing</a>
-          <a className="hidden hover:text-white sm:inline" href="#faq">FAQ</a>
-          <a className="rounded-full border border-line px-4 py-1.5 text-white hover:border-accent" href="#download">
+        <div className="flex items-center gap-1 text-sm text-soft sm:gap-6">
+          <a className="hidden hover:text-fg sm:inline" href="#how">How it works</a>
+          <a className="hidden hover:text-fg sm:inline" href="#pricing">Pricing</a>
+          <a className="hidden hover:text-fg sm:inline" href="#faq">FAQ</a>
+          <a className="rounded-full border border-line px-4 py-1.5 text-fg hover:border-accent" href="#download">
             Download
           </a>
+          <ThemeSwitch className="ml-2" />
         </div>
       </nav>
     </header>
@@ -92,31 +94,31 @@ function Hero({ release }: { release: Release | null }) {
     <section id="top" className="relative isolate px-6 pt-20 pb-16 sm:pt-28">
       <DotPattern
         glow={false}
-        className="-z-10 text-white/10 [mask-image:radial-gradient(60rem_circle_at_50%_0%,white,transparent_70%)]"
+        className="-z-10 text-fg/10 [mask-image:radial-gradient(60rem_circle_at_50%_0%,white,transparent_70%)]"
       />
-      <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(40rem_24rem_at_50%_0%,rgba(123,98,240,0.28),transparent)]" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(40rem_24rem_at_50%_0%,var(--glow),transparent)]" />
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
         {FOUNDER_OPEN && (
           <BlurFade delay={0.05}>
             <a
               href="#pricing"
-              className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm transition hover:bg-white/10"
+              className="inline-flex items-center rounded-full border border-fg/10 bg-fg/5 px-4 py-1 text-sm transition hover:bg-fg/10"
             >
-              <AnimatedShinyText className="text-zinc-400">
+              <AnimatedShinyText className="text-soft">
                 ✦ Founder price {price.founder} for the first {FOUNDER_LIMIT} buyers
               </AnimatedShinyText>
             </a>
           </BlurFade>
         )}
         <BlurFade delay={0.12}>
-          <h1 className="mt-6 text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">
+          <h1 className="mt-6 text-5xl font-semibold tracking-tight text-balance text-fg sm:text-7xl">
             Study your recorded Matches.
           </h1>
         </BlurFade>
         <BlurFade delay={0.2}>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-zinc-400 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-soft sm:text-xl">
             Mitori is a Windows app for Jiu-Jitsu and grappling athletes. Mark what happened, see what works for you,
-            and keep a short list of what to work on. <span className="text-zinc-200">Your videos stay on your computer.</span>
+            and keep a short list of what to work on. <span className="text-fg">Your videos stay on your computer.</span>
           </p>
         </BlurFade>
         <BlurFade delay={0.28} className="mt-10 flex w-full flex-col items-center">
@@ -127,8 +129,8 @@ function Hero({ release }: { release: Release | null }) {
                 downloadClicked(release, "hero");
                 location.href = release?.href ?? DOWNLOAD_FALLBACK;
               }}
-              background="linear-gradient(135deg, #7b62f0, #5a44bf)"
-              shimmerColor="#e9e3ff"
+              background="linear-gradient(135deg, var(--cta-from), var(--cta-to))"
+              shimmerColor="var(--cta-shimmer)"
               className="h-12 px-7 text-[15px] font-semibold whitespace-nowrap"
             >
               Download the free 7-day trial
@@ -144,7 +146,7 @@ function Hero({ release }: { release: Release | null }) {
       <BlurFade delay={0.4} className="mx-auto mt-20 max-w-5xl">
         <div className="relative rounded-2xl">
           <EditorMock wide className="relative" />
-          <BorderBeam size={180} duration={9} colorFrom="#8b74f0" colorTo="#2dd4bf" />
+          <BorderBeam size={180} duration={9} colorFrom="var(--color-accent)" colorTo="var(--second)" />
         </div>
       </BlurFade>
     </section>
@@ -163,8 +165,8 @@ function Problem() {
         {lines.map(([head, body], i) => (
           <BlurFade key={head} inView delay={0.08 * i}>
             <div className="h-full border-l border-accent/50 pl-5">
-              <p className="text-lg font-medium text-white">{head}</p>
-              <p className="mt-2 text-zinc-400">{body}</p>
+              <p className="text-lg font-medium text-fg">{head}</p>
+              <p className="mt-2 text-soft">{body}</p>
             </div>
           </BlurFade>
         ))}
@@ -189,8 +191,8 @@ function HowItWorks() {
                 <span className="grid size-9 place-items-center rounded-full border border-accent/40 bg-accent/10 text-sm font-semibold text-accent">
                   {step.n}
                 </span>
-                <h3 className="mt-4 text-2xl font-semibold text-white">{step.title}</h3>
-                <p className="mt-3 max-w-md text-lg text-zinc-400">{step.body}</p>
+                <h3 className="mt-4 text-2xl font-semibold text-fg">{step.title}</h3>
+                <p className="mt-3 max-w-md text-lg text-soft">{step.body}</p>
               </div>
               <div className="relative">
                 <div className="absolute -inset-6 -z-10 rounded-3xl bg-accent/10 blur-3xl" />
@@ -218,10 +220,10 @@ function BuiltForGrappling() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map(([head, body], i) => (
           <BlurFade key={head} inView delay={0.05 * i} className="h-full">
-            <MagicCard className="h-full rounded-2xl" gradientColor="#1c1830" gradientFrom="#8b74f0" gradientTo="#2dd4bf">
+            <MagicCard className="h-full rounded-2xl" gradientColor="var(--card-glow)" gradientFrom="var(--color-accent)" gradientTo="var(--second)">
               <div className="p-6">
-                <p className="font-medium text-white">{head}</p>
-                <p className="mt-2 text-sm text-zinc-400">{body}</p>
+                <p className="font-medium text-fg">{head}</p>
+                <p className="mt-2 text-sm text-soft">{body}</p>
               </div>
             </MagicCard>
           </BlurFade>
@@ -245,29 +247,29 @@ function Pricing() {
       <div className="grid items-start gap-12 lg:grid-cols-2">
         <BlurFade inView>
           <div className="relative overflow-hidden rounded-3xl border border-line bg-panel p-8">
-            <ShineBorder shineColor={["#8b74f0", "#2dd4bf", "#8b74f0"]} borderWidth={1.5} duration={12} />
-            <p className="font-medium text-zinc-300">Mitori licence</p>
+            <ShineBorder shineColor={["var(--color-accent)", "var(--second)", "var(--color-accent)"]} borderWidth={1.5} duration={12} />
+            <p className="font-medium text-body">Mitori licence</p>
             {FOUNDER_OPEN ? (
               <>
                 <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-6xl font-semibold tracking-tight text-white">{price.founder}</span>
+                  <span className="text-6xl font-semibold tracking-tight text-fg">{price.founder}</span>
                   <s className="text-3xl font-medium text-muted decoration-rose-400/80 decoration-2">{price.licence}</s>
                   <span className="text-muted">once, {taxNote}</span>
                 </p>
-                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-sm font-medium text-violet-200">
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-sm font-medium text-accent">
                   Founder price for the first {FOUNDER_LIMIT} buyers, then {price.licence}
                 </p>
               </>
             ) : (
               <p className="mt-4 flex items-baseline gap-2">
-                <span className="text-6xl font-semibold tracking-tight text-white">{price.licence}</span>
+                <span className="text-6xl font-semibold tracking-tight text-fg">{price.licence}</span>
                 <span className="text-muted">once, {taxNote}</span>
               </p>
             )}
             <ul className="mt-6 space-y-3">
               {points.map((point) => (
-                <li key={point} className="flex gap-3 text-zinc-300">
-                  <span className="text-teal-300">✓</span>
+                <li key={point} className="flex gap-3 text-body">
+                  <span className="text-emerald-600 dark:text-teal-300">✓</span>
                   {point}
                 </li>
               ))}
@@ -277,10 +279,10 @@ function Pricing() {
               {price.renewal} ({price.founderRenewal} for founders), however long you wait.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <BuyButton placement="pricing" className="border-transparent bg-accent-strong hover:bg-accent" />
+              <BuyButton placement="pricing" className="border-transparent bg-accent-strong text-white hover:bg-accent" />
               <a
                 href="#download"
-                className="inline-flex h-12 items-center justify-center rounded-full px-6 font-medium text-zinc-300 hover:text-white"
+                className="inline-flex h-12 items-center justify-center rounded-full px-6 font-medium text-body hover:text-fg"
               >
                 Try it free first
               </a>
@@ -289,8 +291,8 @@ function Pricing() {
         </BlurFade>
         <BlurFade inView delay={0.1}>
           <div id="interest" className="scroll-mt-24">
-            <h3 className="text-2xl font-semibold text-white">Also interested?</h3>
-            <p className="mt-2 mb-6 text-zinc-400">
+            <h3 className="text-2xl font-semibold text-fg">Also interested?</h3>
+            <p className="mt-2 mb-6 text-soft">
               We're deciding what to build next. Tick what you'd use, and leave an email if you want to hear when it's ready.
             </p>
             <InterestForm />
@@ -312,8 +314,8 @@ function Privacy() {
       <div className="grid gap-8 md:grid-cols-3">
         {points.map(([head, body], i) => (
           <BlurFade key={head} inView delay={0.08 * i}>
-            <p className="font-medium text-white">{head}</p>
-            <p className="mt-2 text-zinc-400">{body}</p>
+            <p className="font-medium text-fg">{head}</p>
+            <p className="mt-2 text-soft">{body}</p>
           </BlurFade>
         ))}
       </div>
@@ -331,19 +333,19 @@ function Download({ release }: { release: Release | null }) {
           <a
             href={release?.href ?? DOWNLOAD_FALLBACK}
             onClick={() => downloadClicked(release, "download")}
-            className="inline-flex h-12 items-center rounded-full bg-white px-6 font-semibold text-ink transition hover:bg-zinc-200"
+            className="inline-flex h-12 items-center rounded-full bg-fg px-6 font-semibold text-ink transition hover:opacity-85"
           >
             {release ? `Download Mitori ${release.version} for Windows` : "Download for Windows"}
           </a>
           {release && <p className="mt-3 text-sm text-muted">Version {release.version}, released {release.date}.</p>}
           <p className="mt-1 text-sm text-muted">Windows 10 (version 2004 or newer) or Windows 11.</p>
 
-          <h3 className="mt-10 font-medium text-white">Installing</h3>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-zinc-400 marker:text-muted">
+          <h3 className="mt-10 font-medium text-fg">Installing</h3>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-soft marker:text-muted">
             {msix ? (
               <>
-                <li>Your browser downloads <code className="text-zinc-200">Mitori.appinstaller</code>. Open it.</li>
-                <li>Windows shows Mitori's publisher: choose <strong className="text-zinc-200">Install</strong>.</li>
+                <li>Your browser downloads <code className="text-fg">Mitori.appinstaller</code>. Open it.</li>
+                <li>Windows shows Mitori's publisher: choose <strong className="text-fg">Install</strong>.</li>
                 <li>Mitori starts and asks where to keep your Library of videos.</li>
               </>
             ) : (
@@ -351,7 +353,7 @@ function Download({ release }: { release: Release | null }) {
                 <li>Your browser downloads Mitori's installer. Open it.</li>
                 <li>
                   Mitori is not signed yet, so Windows may say it protected your PC: choose{" "}
-                  <strong className="text-zinc-200">More info</strong>, then <strong className="text-zinc-200">Run anyway</strong>.
+                  <strong className="text-fg">More info</strong>, then <strong className="text-fg">Run anyway</strong>.
                 </li>
                 <li>Mitori installs, starts, and asks where to keep your Library of videos.</li>
               </>
@@ -362,8 +364,8 @@ function Download({ release }: { release: Release | null }) {
         {release && release.notes.length > 0 && (
           <BlurFade inView delay={0.1}>
             <div className="rounded-2xl border border-line bg-panel p-6">
-              <h3 className="font-medium text-white">What's new in {release.version}</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-400 marker:text-muted [&_code]:text-zinc-200 [&_strong]:text-zinc-200">
+              <h3 className="font-medium text-fg">What's new in {release.version}</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-soft marker:text-muted [&_code]:text-fg [&_strong]:text-fg">
                 {release.notes.map((note, i) => (
                   <li key={i} dangerouslySetInnerHTML={{ __html: note }} />
                 ))}
@@ -425,11 +427,11 @@ function Faq() {
             className="group py-5"
             onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && track("faq_opened", { question: q })}
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium text-white [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium text-fg [&::-webkit-details-marker]:hidden">
               {q}
               <span className="text-muted transition group-open:rotate-45">+</span>
             </summary>
-            <p className="mt-3 text-zinc-400">{a}</p>
+            <p className="mt-3 text-soft">{a}</p>
           </details>
         ))}
       </div>
@@ -443,12 +445,12 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 text-sm text-muted md:flex-row md:justify-between">
         <div className="flex items-center gap-2.5">
           <img src="/icon.svg" alt="" className="size-5" />
-          <span>Mitori · <a className="hover:text-white" href={`mailto:${CONTACT}`}>{CONTACT}</a></span>
+          <span>Mitori · <a className="hover:text-fg" href={`mailto:${CONTACT}`}>{CONTACT}</a></span>
         </div>
         <p className="max-w-xl">
-          Mitori includes <a className="underline hover:text-white" href="https://ffmpeg.org">ffmpeg</a> under the{" "}
-          <a className="underline hover:text-white" href={FFMPEG_LICENSE}>GNU GPL v3</a>. Where to get its complete source is in{" "}
-          <a className="underline hover:text-white" href={FFMPEG_NOTICE}>this notice</a>, also in the{" "}
+          Mitori includes <a className="underline hover:text-fg" href="https://ffmpeg.org">ffmpeg</a> under the{" "}
+          <a className="underline hover:text-fg" href={FFMPEG_LICENSE}>GNU GPL v3</a>. Where to get its complete source is in{" "}
+          <a className="underline hover:text-fg" href={FFMPEG_NOTICE}>this notice</a>, also in the{" "}
           <code>licenses</code> folder of the installed app.
         </p>
       </div>

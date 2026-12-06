@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 function Window({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-line bg-[#101016] text-left shadow-2xl", className)}>
+    <div className={cn("dark overflow-hidden rounded-xl border border-line bg-[#101016] text-left shadow-2xl", className)}>
       <div className="flex h-8 items-center justify-between border-b border-line bg-[#0d0d12] px-3 text-[11px] text-muted">
         <span className="flex items-center gap-2">
           <img src="/icon.svg" alt="" className="size-3.5" />

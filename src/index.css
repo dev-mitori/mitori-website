@@ -4,18 +4,53 @@
 
 @theme {
   --font-sans: "Inter Variable", system-ui, "Segoe UI", sans-serif;
-  --color-accent: #8b74f0;
-  --color-accent-strong: #6d56d8;
+  /* Light: the logo's cream, ink and red. Dark: ink with violet. Switched by .dark on <html>. */
+  --color-ink: #f1eee6;
+  --color-panel: #faf8f3;
+  --color-line: #ddd7ca;
+  --color-fg: #17171a;
+  --color-body: #34343a;
+  --color-soft: #55555c;
+  --color-muted: #75716a;
+  --color-accent: #d2302c;
+  --color-accent-strong: #b8241f;
+  /* shadcn tokens the Magic UI components read */
+  --color-background: #faf8f3;
+  --color-border: #ddd7ca;
+}
+
+:root {
+  --second: #17171a;
+  --glow: rgba(210, 48, 44, 0.14);
+  --card-glow: #f3dfd6;
+  --cta-from: #d2302c;
+  --cta-to: #a91f1b;
+  --cta-shimmer: #ffe3df;
+  color-scheme: light;
+}
+
+.dark {
   --color-ink: #0b0b0f;
   --color-panel: #121218;
   --color-line: #24242d;
+  --color-fg: #f4f4f6;
+  --color-body: #d4d4d8;
+  --color-soft: #a1a1aa;
   --color-muted: #9d9da8;
-  /* shadcn tokens the Magic UI components read */
+  --color-accent: #8b74f0;
+  --color-accent-strong: #6d56d8;
   --color-background: #111117;
   --color-border: #24242d;
+  --second: #2dd4bf;
+  --glow: rgba(123, 98, 240, 0.28);
+  --card-glow: #1c1830;
+  --cta-from: #7b62f0;
+  --cta-to: #5a44bf;
+  --cta-shimmer: #e9e3ff;
+  color-scheme: dark;
 }
 
-html { scroll-behavior: smooth; background: var(--color-ink); color-scheme: dark; }
+html { scroll-behavior: smooth; background: var(--color-ink); color: var(--color-fg); }
 body { font-family: var(--font-sans); }
 
 @theme inline {

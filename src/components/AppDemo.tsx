@@ -41,10 +41,10 @@ export function VideoCredit({ className }: { className?: string }) {
   return (
     <p className={className}>
       Match video:{" "}
-      <a className="underline hover:text-fg" href="https://youtu.be/GpNUbBoYa2s">
-        "Eigen Ito in 2012 BJJ Mundials Purple Belt, 2nd Fight"
+      <a className="underline hover:text-fg" href="https://youtu.be/2cWUycqnJdw">
+        "Mark Zuckerberg Loses White Belt Final After Controversial Stoppage"
       </a>{" "}
-      by triforcebjj, under{" "}
+      by RAWDOGjj, under{" "}
       <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scaled and
       re-encoded without sound. The Matches, names and notes around it are made up.
     </p>

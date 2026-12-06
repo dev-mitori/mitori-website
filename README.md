@@ -39,12 +39,15 @@ Interest emails live in PostHog: filter `interest_submitted` events and export t
 
 ## The app on the page
 
-- `public/screens/*.webp`: screenshots of the real app, taken from the browser demo at 1280×800 (2×).
+- `public/screens/*.webp`: screenshots of the real app, taken from the browser demo at 1280×800 (2×)
+  by the app repo's `scripts/demo-screenshots.mjs`.
 - `public/demo/`: the real app running in the browser, a build of the app repo's frontend
   (`npm run build:demo` there, which swaps its Tauri adapters for in-browser ones: SQLite in
-  WebAssembly with a seeded Library, nothing persisted or uploaded). To update it, build it in
-  the app repo and replace this folder with its `dist-demo/`. `src/components/AppDemo.tsx`
-  embeds it and answers its notices (import, buy…) with a trial or Buy button.
+  WebAssembly with a seeded Library, nothing persisted or uploaded). Each app release opens a
+  pull request here (branch `demo/app-<tag>`, from the app repo's `website-demo.yml`) that
+  replaces `public/demo/` and `public/screens/`: check the screenshots and merge it.
+  `src/components/AppDemo.tsx` embeds the demo and answers its notices (import, buy…) with a
+  trial or Buy button.
 - The match in the demo and screenshots is "2021 BJJ NAGA Tournament, Best Match" by Josh's
   Active Adventures (https://youtu.be/851V3cmB7i0), CC BY: `VideoCredit` in `AppDemo.tsx`
   credits it under the demo and in the footer. Keep it wherever the footage appears.

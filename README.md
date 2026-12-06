@@ -36,3 +36,13 @@ PostHog web analytics (EU, the same project as the app), only on getmitori.com, 
 | `theme_changed` | the theme switch | `theme` (system, light, dark) |
 
 Interest emails live in PostHog: filter `interest_submitted` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead. Sales themselves are in Polar.
+
+## The app on the page
+
+- `public/screens/*.webp`: screenshots of the real app, taken from the browser demo at 1280×800 (2×).
+- `public/demo/`: the real app running in the browser, a build of the app repo's frontend
+  (`npm run build:demo` there, which swaps its Tauri adapters for in-browser ones: SQLite in
+  WebAssembly with a seeded Library, nothing persisted or uploaded). To update it, build it in
+  the app repo and replace this folder with its `dist-demo/`. `src/components/AppDemo.tsx`
+  embeds it and answers its notices (import, buy…) with a trial or Buy button.
+- New events: `demo_opened`, `demo_screen`, `demo_notice` (`notice`: import, buy, relink, folder, licence).

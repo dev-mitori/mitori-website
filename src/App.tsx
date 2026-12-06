@@ -4,7 +4,7 @@ import { BorderBeam } from "@/components/magicui/border-beam";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
-import { AnalyticsMock, EditorMock, LibraryMock } from "@/components/Mocks";
+import { AppScreenshot, LiveDemo } from "@/components/AppDemo";
 import { InterestForm, presetInterest } from "@/components/Interest";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
@@ -25,6 +25,7 @@ export function App() {
         <Hero release={release} />
         <Problem />
         <HowItWorks />
+        <TryIt release={release} />
         <BuiltForGrappling />
         <Pricing />
         <Privacy />
@@ -77,6 +78,7 @@ function Nav() {
         </a>
         <div className="flex items-center gap-1 text-sm text-soft sm:gap-6">
           <a className="hidden hover:text-fg sm:inline" href="#how">How it works</a>
+          <a className="hidden hover:text-fg md:inline" href="#demo">Try it</a>
           <a className="hidden hover:text-fg sm:inline" href="#pricing">Pricing</a>
           <a className="hidden hover:text-fg sm:inline" href="#faq">FAQ</a>
           <a className="rounded-full border border-line px-4 py-1.5 text-fg hover:border-accent" href="#download">
@@ -145,7 +147,7 @@ function Hero({ release }: { release: Release | null }) {
       </div>
       <BlurFade delay={0.4} className="mx-auto mt-20 max-w-5xl">
         <div className="relative rounded-2xl">
-          <EditorMock wide className="relative" />
+          <AppScreenshot screen="editor" eager className="relative" />
           <BorderBeam size={180} duration={9} colorFrom="var(--color-accent)" colorTo="var(--second)" />
         </div>
       </BlurFade>
@@ -177,9 +179,9 @@ function Problem() {
 
 function HowItWorks() {
   const steps = [
-    { n: "1", title: "Drag in your videos", body: "Phone or camera footage, as it is. Mitori makes it frame-accurate to scrub, and splits a long recording into its Matches.", mock: <LibraryMock /> },
-    { n: "2", title: "Annotate a Match", body: "Frame by frame, one key per event: Positions, Attempts and the Opponent's Responses, Scoring events, and Lessons on your own performance.", mock: <EditorMock /> },
-    { n: "3", title: "See what works, and what to work on", body: "Analytics and the Work-on list. Every number plays the moments behind it, so you never have to trust a percentage blind.", mock: <AnalyticsMock /> },
+    { n: "1", title: "Drag in your videos", body: "Phone or camera footage, as it is. Mitori makes it frame-accurate to scrub, and splits a long recording into its Matches.", mock: <AppScreenshot screen="library" /> },
+    { n: "2", title: "Annotate a Match", body: "Frame by frame, one key per event: Positions, Attempts and the Opponent's Responses, Scoring events, and Lessons on your own performance.", mock: <AppScreenshot screen="editor" /> },
+    { n: "3", title: "See what works, and what to work on", body: "Analytics and the Work-on list. Every number plays the moments behind it, so you never have to trust a percentage blind.", mock: <AppScreenshot screen="analytics" /> },
   ];
   return (
     <Section id="how" eyebrow="How it works" title="Three steps from a video to a plan.">
@@ -202,6 +204,22 @@ function HowItWorks() {
           </BlurFade>
         ))}
       </div>
+    </Section>
+  );
+}
+
+function TryIt({ release }: { release: Release | null }) {
+  return (
+    <Section id="demo" eyebrow="Try it" title="Click around the real app.">
+      <BlurFade inView>
+        <LiveDemo
+          buyHref={CHECKOUT_URL}
+          onDownload={() => {
+            downloadClicked(release, "demo");
+            location.href = release?.href ?? DOWNLOAD_FALLBACK;
+          }}
+        />
+      </BlurFade>
     </Section>
   );
 }

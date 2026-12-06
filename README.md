@@ -10,6 +10,8 @@ npm run build     # into dist/
 
 The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts` (visitors in the Americas see dollars, everyone else euros incl. VAT).
 
+**After buying.** Polar's checkout link sends buyers to `https://getmitori.com/thanks/?checkout_id={CHECKOUT_ID}` (success URL; its return URL is `https://getmitori.com/#pricing`). `thanks/index.html` tells them where their key is and how to activate it.
+
 **Download.** The page reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes (`src/lib/release.ts`). A new release needs no change here. Without JavaScript or the feed, the button still forwards to the current download.
 
 **Magic UI.** Components are copied into `src/components/magicui/` from the Magic UI registry, as the shadcn CLI would; their keyframes are at the end of `src/index.css`. To add one: `npx shadcn@latest add "https://magicui.design/r/<name>.json"`, or copy its source from the registry.
@@ -23,7 +25,8 @@ PostHog web analytics (EU, the same project as the app), only on getmitori.com, 
 | Event | When | Properties |
 |---|---|---|
 | `buy_clicked` | a Buy button (to the Polar checkout) | `placement` (hero, pricing), `currency`, `price` |
-| `download_clicked` | a download button | `version`, `package` (exe, msix), `placement` (hero, download) |
+| `purchase_completed` | the thank-you page opens after a Polar checkout | `checkout_id` |
+| `download_clicked` | a download button | `version`, `package` (exe, msix), `placement` (hero, download, thanks) |
 | `interest_submitted` | the "Also interested?" form is sent | `email` (optional), `wants_call`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` |
 | `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` | with `interest_submitted`, one per ticked box | `email` |
 | `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ (ticks the Mac box) | |

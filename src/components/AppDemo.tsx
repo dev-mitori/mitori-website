@@ -41,12 +41,12 @@ export function VideoCredit({ className }: { className?: string }) {
   return (
     <p className={className}>
       Match video:{" "}
-      <a className="underline hover:text-fg" href="https://youtu.be/2cWUycqnJdw">
-        "Mark Zuckerberg Loses White Belt Final After Controversial Stoppage"
+      <a className="underline hover:text-fg" href="https://youtu.be/851V3cmB7i0">
+        "2021 BJJ NAGA Tournament, Best Match"
       </a>{" "}
-      by RAWDOGjj, under{" "}
-      <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, scaled and
-      re-encoded without sound. The Matches, names and notes around it are made up.
+      by Josh's Active Adventures, under{" "}
+      <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped,
+      scaled and re-encoded without sound. The Matches, names and notes around it are made up.
     </p>
   );
 }

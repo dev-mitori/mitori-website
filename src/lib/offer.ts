@@ -9,8 +9,6 @@ export const price = {
   founder: `${sign}49`,
   renewal: `${sign}39`,
   founderRenewal: `${sign}29`,
-  review: `${sign}40`,
-  pack: `${sign}10`,
 };
 export const taxNote = americas ? "plus sales tax where it applies" : "incl. VAT";
 

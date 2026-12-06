@@ -1,12 +1,12 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { analyticsBlocked, track } from "@/lib/analytics";
-import { CONTACT, price } from "@/lib/offer";
+import { CONTACT } from "@/lib/offer";
 import { cn } from "@/lib/utils";
 
 // Measures interest in what Mitori doesn't sell yet: each ticked box is its own event.
 export const INTERESTS = [
-  { key: "interest_coach_review", label: `Have a black belt review one of my Matches in Mitori (about ${price.review})` },
-  { key: "interest_annotation_pack", label: `Annotated top-level Matches for one guard (about ${price.pack} a pack)` },
+  { key: "interest_coach_review", label: `Have a black belt review one of my Matches in Mitori` },
+  { key: "interest_annotation_pack", label: `Annotated top-level Matches for one guard` },
   { key: "interest_coach_licence", label: "I coach and want to review my students' Matches" },
   { key: "interest_mac", label: "Tell me when Mitori is on Mac" },
 ] as const;

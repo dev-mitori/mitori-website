@@ -78,3 +78,19 @@ body { font-family: var(--font-sans); }
     to { background-position: 0% 0%; }
   }
 }
+
+/* Magic UI animated theme toggler: the new theme is revealed by a growing clip-path. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-magicui-theme-vt="active"]::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration, 400ms);
+}
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root) { animation-duration: 0s; }
+}

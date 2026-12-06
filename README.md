@@ -1,6 +1,6 @@
 # getmitori.com
 
-Mitori's website: a one-page landing and waitlist page, built with Vite, React, Tailwind CSS and [Magic UI](https://magicui.design) components, deployed to GitHub Pages at https://getmitori.com by `.github/workflows/deploy.yml` on every push to `main`. In the repository's Pages settings, *Source* must be **GitHub Actions**.
+Mitori's website: a one-page landing page that sells the licence, built with Vite, React, Tailwind CSS and [Magic UI](https://magicui.design) components, deployed to GitHub Pages at https://getmitori.com by `.github/workflows/deploy.yml` on every push to `main`. In the repository's Pages settings, *Source* must be **GitHub Actions**.
 
 ```sh
 npm ci
@@ -8,7 +8,7 @@ npm run dev       # http://localhost:5173
 npm run build     # into dist/
 ```
 
-The page follows the waitlist outline in the "Mitori offer and price proposal" doc: hero with waitlist sign-up, the problem, how it works, built for grappling, pricing, privacy, download, FAQ. Prices live in `src/lib/offer.ts` (visitors in the Americas see dollars, everyone else euros incl. VAT).
+The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts` (visitors in the Americas see dollars, everyone else euros incl. VAT).
 
 **Download.** The page reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes (`src/lib/release.ts`). A new release needs no change here. Without JavaScript or the feed, the button still forwards to the current download.
 
@@ -22,11 +22,11 @@ PostHog web analytics (EU, the same project as the app), only on getmitori.com, 
 
 | Event | When | Properties |
 |---|---|---|
-| `waitlist_joined` | the sign-up form is sent | `email`, `placement` (hero, pricing), `currency`, `wants_mac`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence` |
-| `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence` | with `waitlist_joined`, one per ticked box | `email`, `placement` |
-| `waitlist_feedback` | the thank-you question is answered | `email`, `answer`, `wants_call` |
-| `download_clicked` | the download button | `version`, `package` (exe, msix) |
-| `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ | |
+| `buy_clicked` | a Buy button (to the Polar checkout) | `placement` (hero, pricing), `currency`, `price` |
+| `download_clicked` | a download button | `version`, `package` (exe, msix), `placement` (hero, download) |
+| `interest_submitted` | the "Also interested?" form is sent | `email` (optional), `wants_call`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` |
+| `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` | with `interest_submitted`, one per ticked box | `email` |
+| `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ (ticks the Mac box) | |
 | `faq_opened` | a FAQ answer is opened | `question` |
 
-The waitlist lives in PostHog: filter `waitlist_joined` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead.
+Interest emails live in PostHog: filter `interest_submitted` events and export their `email`. If an ad blocker keeps PostHog from loading, the thank-you message asks the visitor to email instead. Sales themselves are in Polar.

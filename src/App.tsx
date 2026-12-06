@@ -5,9 +5,10 @@ import { DotPattern } from "@/components/magicui/dot-pattern";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { AnalyticsMock, EditorMock, LibraryMock } from "@/components/Mocks";
-import { markWantsMac, Waitlist } from "@/components/Waitlist";
+import { InterestForm, presetInterest } from "@/components/Interest";
+import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { track } from "@/lib/analytics";
-import { CONTACT, price, taxNote } from "@/lib/offer";
+import { CHECKOUT_URL, CONTACT, currency, FOUNDER_LIMIT, price, taxNote } from "@/lib/offer";
 import { DOWNLOAD_FALLBACK, useLatestRelease, type Release } from "@/lib/release";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ export function App() {
     <div className="min-h-screen overflow-x-clip bg-ink text-zinc-100 antialiased">
       <Nav />
       <main>
-        <Hero />
+        <Hero release={release} />
         <Problem />
         <HowItWorks />
         <BuiltForGrappling />
@@ -46,6 +47,25 @@ function Section({ id, eyebrow, title, children, className }: { id?: string; eye
   );
 }
 
+function downloadClicked(release: Release | null, placement: string) {
+  track("download_clicked", { version: release?.version ?? null, package: release?.package ?? null, placement });
+}
+
+function BuyButton({ placement, className }: { placement: string; className?: string }) {
+  return (
+    <a
+      href={CHECKOUT_URL}
+      onClick={() => track("buy_clicked", { placement, currency, price: price.founder })}
+      className={cn(
+        "inline-flex h-12 items-center justify-center rounded-full border border-white/15 bg-white/5 px-6 font-semibold text-white transition hover:border-accent hover:bg-accent/10",
+        className,
+      )}
+    >
+      Buy for {price.founder}
+    </a>
+  );
+}
+
 function Nav() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-ink/70 backdrop-blur-lg">
@@ -67,7 +87,7 @@ function Nav() {
   );
 }
 
-function Hero() {
+function Hero({ release }: { release: Release | null }) {
   return (
     <section id="top" className="relative isolate px-6 pt-20 pb-16 sm:pt-28">
       <DotPattern
@@ -82,7 +102,7 @@ function Hero() {
             className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1 text-sm transition hover:bg-white/10"
           >
             <AnimatedShinyText className="text-zinc-400">
-              ✦ Founder price {price.founder} for the waitlist
+              ✦ Founder price {price.founder} for the first {FOUNDER_LIMIT} buyers
             </AnimatedShinyText>
           </a>
         </BlurFade>
@@ -98,12 +118,23 @@ function Hero() {
           </p>
         </BlurFade>
         <BlurFade delay={0.28} className="mt-10 flex w-full flex-col items-center">
-          <Waitlist placement="hero" />
+          <div className="flex w-full flex-col justify-center gap-3 sm:flex-row">
+            <ShimmerButton
+              type="button"
+              onClick={() => {
+                downloadClicked(release, "hero");
+                location.href = release?.href ?? DOWNLOAD_FALLBACK;
+              }}
+              background="linear-gradient(135deg, #7b62f0, #5a44bf)"
+              shimmerColor="#e9e3ff"
+              className="h-12 px-7 text-[15px] font-semibold whitespace-nowrap"
+            >
+              Download the free 7-day trial
+            </ShimmerButton>
+            <BuyButton placement="hero" />
+          </div>
           <p className="mt-5 text-sm text-muted">
-            Windows 10 and 11. Launch price {price.licence}.{" "}
-            <a href="#download" className="text-zinc-300 underline decoration-white/20 underline-offset-4 hover:text-white">
-              Or download it now
-            </a>
+            Windows 10 and 11. {price.founder} for the first {FOUNDER_LIMIT} buyers, then {price.licence}. 30-day refund.
           </p>
         </BlurFade>
       </div>
@@ -218,7 +249,7 @@ function Pricing() {
               <span className="text-muted">once, {taxNote}</span>
             </p>
             <p className="mt-4 rounded-xl bg-accent/10 px-4 py-3 text-sm text-violet-200">
-              <strong className="text-white">Founder price {price.founder}</strong> for everyone on the waitlist.
+              <strong className="text-white">Founder price {price.founder}</strong> for the first {FOUNDER_LIMIT} buyers.
             </p>
             <ul className="mt-6 space-y-3">
               {points.map((point) => (
@@ -232,15 +263,24 @@ function Pricing() {
               After 12 months, keep using what you have. Renewing for 12 more months of updates is optional and costs{" "}
               {price.renewal} ({price.founderRenewal} for founders), however long you wait.
             </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <BuyButton placement="pricing" className="border-transparent bg-accent-strong hover:bg-accent" />
+              <a
+                href="#download"
+                className="inline-flex h-12 items-center justify-center rounded-full px-6 font-medium text-zinc-300 hover:text-white"
+              >
+                Try it free first
+              </a>
+            </div>
           </div>
         </BlurFade>
         <BlurFade inView delay={0.1}>
-          <div id="waitlist" className="scroll-mt-24">
-            <h3 className="text-2xl font-semibold text-white">Join the waitlist</h3>
+          <div id="interest" className="scroll-mt-24">
+            <h3 className="text-2xl font-semibold text-white">Also interested?</h3>
             <p className="mt-2 mb-6 text-zinc-400">
-              One email when Mitori launches, with your founder price. Nothing else.
+              We're deciding what to build next. Tick what you'd use, and leave an email if you want to hear when it's ready.
             </p>
-            <Waitlist placement="pricing" />
+            <InterestForm />
           </div>
         </BlurFade>
       </div>
@@ -271,13 +311,13 @@ function Privacy() {
 function Download({ release }: { release: Release | null }) {
   const msix = release?.package === "msix";
   return (
-    <Section id="download" eyebrow="Download" title="Try Mitori on Windows.">
+    <Section id="download" eyebrow="Download" title="Try Mitori free for 7 days.">
       <div className="grid gap-12 lg:grid-cols-2">
         <BlurFade inView>
           {/* Without JavaScript or the feed, the link still forwards to the current download. */}
           <a
             href={release?.href ?? DOWNLOAD_FALLBACK}
-            onClick={() => track("download_clicked", { version: release?.version ?? null, package: release?.package ?? null })}
+            onClick={() => downloadClicked(release, "download")}
             className="inline-flex h-12 items-center rounded-full bg-white px-6 font-semibold text-ink transition hover:bg-zinc-200"
           >
             {release ? `Download Mitori ${release.version} for Windows` : "Download for Windows"}
@@ -331,10 +371,10 @@ function Faq() {
         <>
           Not yet, Mitori is Windows only for now.{" "}
           <a
-            href="#waitlist"
+            href="#interest"
             onClick={() => {
               track("mac_interest_clicked");
-              markWantsMac();
+              presetInterest("interest_mac");
             }}
             className="text-accent underline underline-offset-4"
           >

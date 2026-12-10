@@ -6,10 +6,12 @@ import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { AppScreenshot, LiveDemo, VideoCredit } from "@/components/AppDemo";
 import { InterestForm, presetInterest } from "@/components/Interest";
+import { LanguageHint, LanguageSwitch } from "@/components/Language";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import { DICTIONARIES, useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
-import { buyPrice, CHECKOUT_URL, CONTACT, currency, FOUNDER_LIMIT, FOUNDER_OPEN, price, taxNote } from "@/lib/offer";
+import { buyPrice, CHECKOUT_URL, CONTACT, currency, formatPrices, FOUNDER_LIMIT, FOUNDER_OPEN } from "@/lib/offer";
 import { DOWNLOAD_FALLBACK, useLatestRelease, type Release } from "@/lib/release";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +35,7 @@ export function App() {
         <Faq />
       </main>
       <Footer />
+      <LanguageHint page="home" />
     </div>
   );
 }
@@ -53,22 +56,27 @@ function downloadClicked(release: Release | null, placement: string) {
   track("download_clicked", { version: release?.version ?? null, package: release?.package ?? null, placement });
 }
 
+/** Prices in analytics stay in one format whatever the page language: €49, $49. */
+const trackedPrices = formatPrices("en");
+
 function BuyButton({ placement, className }: { placement: string; className?: string }) {
+  const { t, prices } = useI18n();
   return (
     <a
       href={CHECKOUT_URL}
-      onClick={() => track("buy_clicked", { placement, currency, price: buyPrice })}
+      onClick={() => track("buy_clicked", { placement, currency, price: trackedPrices[buyPrice] })}
       className={cn(
         "inline-flex h-12 items-center justify-center rounded-full border border-fg/15 bg-fg/5 px-6 font-semibold text-fg transition hover:border-accent hover:bg-accent/10",
         className,
       )}
     >
-      Buy for {buyPrice}
+      {t.buy(prices[buyPrice])}
     </a>
   );
 }
 
 function Nav() {
+  const { nav } = useI18n().t;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/70 backdrop-blur-lg">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
@@ -77,14 +85,15 @@ function Nav() {
           Mitori
         </a>
         <div className="flex items-center gap-1 text-sm text-soft sm:gap-6">
-          <a className="hidden hover:text-fg sm:inline" href="#how">How it works</a>
-          <a className="hidden hover:text-fg md:inline" href="#demo">Try it</a>
-          <a className="hidden hover:text-fg sm:inline" href="#pricing">Pricing</a>
-          <a className="hidden hover:text-fg sm:inline" href="#faq">FAQ</a>
+          <a className="hidden hover:text-fg lg:inline" href="#how">{nav.how}</a>
+          <a className="hidden hover:text-fg lg:inline" href="#demo">{nav.demo}</a>
+          <a className="hidden hover:text-fg sm:inline" href="#pricing">{nav.pricing}</a>
+          <a className="hidden hover:text-fg md:inline" href="#faq">{nav.faq}</a>
           <a className="rounded-full border border-line px-4 py-1.5 text-fg hover:border-accent" href="#download">
-            Download
+            {nav.download}
           </a>
-          <ThemeSwitch className="ml-2" />
+          <LanguageSwitch page="home" className="ml-1" />
+          <ThemeSwitch />
         </div>
       </nav>
     </header>
@@ -92,6 +101,7 @@ function Nav() {
 }
 
 function Hero({ release }: { release: Release | null }) {
+  const { t, prices } = useI18n();
   return (
     <section id="top" className="relative isolate px-6 pt-20 pb-16 sm:pt-28">
       <DotPattern
@@ -107,20 +117,19 @@ function Hero({ release }: { release: Release | null }) {
               className="inline-flex items-center rounded-full border border-fg/10 bg-fg/5 px-4 py-1 text-sm transition hover:bg-fg/10"
             >
               <AnimatedShinyText className="text-soft">
-                ✦ Founder price {price.founder} for the first {FOUNDER_LIMIT} buyers
+                {t.hero.founderBadge(prices.founder, FOUNDER_LIMIT)}
               </AnimatedShinyText>
             </a>
           </BlurFade>
         )}
         <BlurFade delay={0.12}>
           <h1 className="mt-6 text-5xl font-semibold tracking-tight text-balance text-fg sm:text-7xl">
-            Study your recorded Matches.
+            {t.hero.title}
           </h1>
         </BlurFade>
         <BlurFade delay={0.2}>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-soft sm:text-xl">
-            Mitori is a Windows app for Jiu-Jitsu and grappling athletes. Mark what happened, see what works for you,
-            and keep a short list of what to work on. <span className="text-fg">Your videos stay on your computer.</span>
+            {t.hero.lead} <span className="text-fg">{t.hero.leadStrong}</span>
           </p>
         </BlurFade>
         <BlurFade delay={0.28} className="mt-10 flex w-full flex-col items-center">
@@ -135,13 +144,12 @@ function Hero({ release }: { release: Release | null }) {
               shimmerColor="var(--cta-shimmer)"
               className="h-12 px-7 text-[15px] font-semibold whitespace-nowrap"
             >
-              Download the free 7-day trial
+              {t.hero.trial}
             </ShimmerButton>
             <BuyButton placement="hero" />
           </div>
           <p className="mt-5 text-sm text-muted">
-            Windows 10 and 11.{" "}
-            {FOUNDER_OPEN ? `${price.founder} for the first ${FOUNDER_LIMIT} buyers, then ${price.licence}.` : `${price.licence} once.`} 30-day refund.
+            {FOUNDER_OPEN ? t.hero.smallFounder(prices, FOUNDER_LIMIT) : t.hero.small(prices)}
           </p>
         </BlurFade>
       </div>
@@ -156,15 +164,11 @@ function Hero({ release }: { release: Release | null }) {
 }
 
 function Problem() {
-  const lines = [
-    ["Footage piles up on your phone.", "Every competition and open mat, filed between holiday photos, rarely watched twice."],
-    ["Rewatching leaves no record.", "You notice something, nod, and a week later it's gone."],
-    ["You can't say what works.", "Which techniques actually land for you? What keeps happening to you? Nobody can answer from memory."],
-  ];
+  const { problem } = useI18n().t;
   return (
-    <Section eyebrow="The problem" title="You film your Matches. Then what?">
+    <Section eyebrow={problem.eyebrow} title={problem.title}>
       <div className="grid gap-6 md:grid-cols-3">
-        {lines.map(([head, body], i) => (
+        {problem.lines.map(({ head, body }, i) => (
           <BlurFade key={head} inView delay={0.08 * i}>
             <div className="h-full border-l border-accent/50 pl-5">
               <p className="text-lg font-medium text-fg">{head}</p>
@@ -178,13 +182,14 @@ function Problem() {
 }
 
 function HowItWorks() {
+  const { how } = useI18n().t;
   const steps = [
-    { n: "1", title: "Drag in your videos", body: "Phone or camera footage, as it is. Mitori makes it frame-accurate to scrub, and splits a long recording into its Matches.", mock: <AppScreenshot screen="library" /> },
-    { n: "2", title: "Annotate a Match", body: "Frame by frame, one key per event: Positions, Attempts and the Opponent's Responses, Scoring events, and Lessons on your own performance.", mock: <AppScreenshot screen="editor" /> },
-    { n: "3", title: "See what works, and what to work on", body: "Analytics and the Work-on list. Every number plays the moments behind it, so you never have to trust a percentage blind.", mock: <AppScreenshot screen="analytics" /> },
+    { n: "1", ...how.steps.import, mock: <AppScreenshot screen="library" /> },
+    { n: "2", ...how.steps.annotate, mock: <AppScreenshot screen="editor" /> },
+    { n: "3", ...how.steps.review, mock: <AppScreenshot screen="analytics" /> },
   ];
   return (
-    <Section id="how" eyebrow="How it works" title="Three steps from a video to a plan.">
+    <Section id="how" eyebrow={how.eyebrow} title={how.title}>
       <div className="space-y-20">
         {steps.map((step, i) => (
           <BlurFade key={step.n} inView>
@@ -209,8 +214,9 @@ function HowItWorks() {
 }
 
 function TryIt({ release }: { release: Release | null }) {
+  const { tryIt } = useI18n().t;
   return (
-    <Section id="demo" eyebrow="Try it" title="Click around the real app.">
+    <Section id="demo" eyebrow={tryIt.eyebrow} title={tryIt.title}>
       <BlurFade inView>
         <LiveDemo
           buyHref={CHECKOUT_URL}
@@ -225,18 +231,11 @@ function TryIt({ release }: { release: Release | null }) {
 }
 
 function BuiltForGrappling() {
-  const features = [
-    ["Positions and Techniques, ready to use", "A seeded tree of Positions from your perspective and a list of Techniques. Rename, add or archive anything."],
-    ["Attempts and Responses", "Who tried what, when, and how it turned out: failed, achieved, or led into the next Attempt."],
-    ["Scoring with suggested points", "Points, advantages and penalties under your Ruleset, with a live Scoreboard. Mark what was deserved as well as what was awarded."],
-    ["Lessons filed under Themes", "Mistakes, Opportunities and things you did well, gathered into recurring Themes that become your Work-on list."],
-    ["Opponents and belts over time", "Your record against each training partner and competitor, with their belt at the time of each Match."],
-    ["Sparring and Competition", "Split a long open-mat recording into Matches; give competition Matches their Event and result."],
-  ];
+  const { features } = useI18n().t;
   return (
-    <Section eyebrow="Built for grappling" title="Speaks Jiu-Jitsu, not generic video.">
+    <Section eyebrow={features.eyebrow} title={features.title}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map(([head, body], i) => (
+        {features.items.map(({ head, body }, i) => (
           <BlurFade key={head} inView delay={0.05 * i} className="h-full">
             <MagicCard className="h-full rounded-2xl" gradientColor="var(--card-glow)" gradientFrom="var(--color-accent)" gradientTo="var(--second)">
               <div className="p-6">
@@ -252,40 +251,35 @@ function BuiltForGrappling() {
 }
 
 function Pricing() {
-  const points = [
-    "Every feature, no tiers",
-    "12 months of updates, major ones included",
-    "Up to 3 Windows computers",
-    "7-day free trial",
-    "30-day refund, no questions",
-    "Keep the version you have forever",
-  ];
+  const { t, prices } = useI18n();
+  const { pricing } = t;
+  const once = pricing.once(pricing.taxNote[currency]);
   return (
-    <Section id="pricing" eyebrow="Pricing" title="Pay once. Keep it.">
+    <Section id="pricing" eyebrow={pricing.eyebrow} title={pricing.title}>
       <div className="grid items-start gap-12 lg:grid-cols-2">
         <BlurFade inView>
           <div className="relative overflow-hidden rounded-3xl border border-line bg-panel p-8">
             <ShineBorder shineColor={["var(--color-accent)", "var(--second)", "var(--color-accent)"]} borderWidth={1.5} duration={12} />
-            <p className="font-medium text-body">Mitori licence</p>
+            <p className="font-medium text-body">{pricing.product}</p>
             {FOUNDER_OPEN ? (
               <>
                 <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-6xl font-semibold tracking-tight text-fg">{price.founder}</span>
-                  <s className="text-3xl font-medium text-muted decoration-rose-400/80 decoration-2">{price.licence}</s>
-                  <span className="text-muted">once, {taxNote}</span>
+                  <span className="text-6xl font-semibold tracking-tight text-fg">{prices.founder}</span>
+                  <s className="text-3xl font-medium text-muted decoration-rose-400/80 decoration-2">{prices.licence}</s>
+                  <span className="text-muted">{once}</span>
                 </p>
                 <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-sm font-medium text-accent">
-                  Founder price for the first {FOUNDER_LIMIT} buyers, then {price.licence}
+                  {pricing.founder(prices, FOUNDER_LIMIT)}
                 </p>
               </>
             ) : (
               <p className="mt-4 flex items-baseline gap-2">
-                <span className="text-6xl font-semibold tracking-tight text-fg">{price.licence}</span>
-                <span className="text-muted">once, {taxNote}</span>
+                <span className="text-6xl font-semibold tracking-tight text-fg">{prices.licence}</span>
+                <span className="text-muted">{once}</span>
               </p>
             )}
             <ul className="mt-6 space-y-3">
-              {points.map((point) => (
+              {pricing.points.map((point) => (
                 <li key={point} className="flex gap-3 text-body">
                   <span className="text-emerald-600 dark:text-teal-300">✓</span>
                   {point}
@@ -293,8 +287,7 @@ function Pricing() {
               ))}
             </ul>
             <p className="mt-6 border-t border-line pt-5 text-sm text-muted">
-              After 12 months, keep using what you have. Renewing for 12 more months of updates is optional and costs{" "}
-              {price.renewal} ({price.founderRenewal} for founders), however long you wait.
+              {pricing.renewal(prices)}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <BuyButton placement="pricing" className="border-transparent bg-accent-strong text-white hover:bg-accent" />
@@ -302,17 +295,15 @@ function Pricing() {
                 href="#download"
                 className="inline-flex h-12 items-center justify-center rounded-full px-6 font-medium text-body hover:text-fg"
               >
-                Try it free first
+                {pricing.tryFirst}
               </a>
             </div>
           </div>
         </BlurFade>
         <BlurFade inView delay={0.1}>
           <div id="interest" className="scroll-mt-24">
-            <h3 className="text-2xl font-semibold text-fg">Also interested?</h3>
-            <p className="mt-2 mb-6 text-soft">
-              We're deciding what to build next. Tick what you'd use, and leave an email if you want to hear when it's ready.
-            </p>
+            <h3 className="text-2xl font-semibold text-fg">{pricing.interestTitle}</h3>
+            <p className="mt-2 mb-6 text-soft">{pricing.interestLead}</p>
             <InterestForm />
           </div>
         </BlurFade>
@@ -322,15 +313,11 @@ function Pricing() {
 }
 
 function Privacy() {
-  const points = [
-    ["Local only", "Your videos never leave your computer. Nothing is uploaded."],
-    ["No account", "No sign-up to use the app. A licence key is all it needs."],
-    ["Your Library is a folder you own", "Matches, notes and videos stay readable, licence or not. Your data is never locked."],
-  ];
+  const { privacy } = useI18n().t;
   return (
-    <Section eyebrow="Privacy" title="Your footage stays yours.">
+    <Section eyebrow={privacy.eyebrow} title={privacy.title}>
       <div className="grid gap-8 md:grid-cols-3">
-        {points.map(([head, body], i) => (
+        {privacy.points.map(({ head, body }, i) => (
           <BlurFade key={head} inView delay={0.08 * i}>
             <p className="font-medium text-fg">{head}</p>
             <p className="mt-2 text-soft">{body}</p>
@@ -342,9 +329,10 @@ function Privacy() {
 }
 
 function Download({ release }: { release: Release | null }) {
+  const { download } = useI18n().t;
   const msix = release?.package === "msix";
   return (
-    <Section id="download" eyebrow="Download" title="Try Mitori free for 7 days.">
+    <Section id="download" eyebrow={download.eyebrow} title={download.title}>
       <div className="grid gap-12 lg:grid-cols-2">
         <BlurFade inView>
           {/* Without JavaScript or the feed, the link still forwards to the current download. */}
@@ -353,36 +341,23 @@ function Download({ release }: { release: Release | null }) {
             onClick={() => downloadClicked(release, "download")}
             className="inline-flex h-12 items-center rounded-full bg-fg px-6 font-semibold text-ink transition hover:opacity-85"
           >
-            {release ? `Download Mitori ${release.version} for Windows` : "Download for Windows"}
+            {release ? download.buttonVersion(release.version) : download.button}
           </a>
-          {release && <p className="mt-3 text-sm text-muted">Version {release.version}, released {release.date}.</p>}
-          <p className="mt-1 text-sm text-muted">Windows 10 (version 2004 or newer) or Windows 11.</p>
+          {release && <p className="mt-3 text-sm text-muted">{download.released(release.version, release.date)}</p>}
+          <p className="mt-1 text-sm text-muted">{download.requirements}</p>
 
-          <h3 className="mt-10 font-medium text-fg">Installing</h3>
+          <h3 className="mt-10 font-medium text-fg">{download.installing}</h3>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-soft marker:text-muted">
-            {msix ? (
-              <>
-                <li>Your browser downloads <code className="text-fg">Mitori.appinstaller</code>. Open it.</li>
-                <li>Windows shows Mitori's publisher: choose <strong className="text-fg">Install</strong>.</li>
-                <li>Mitori starts and asks where to keep your Library of videos.</li>
-              </>
-            ) : (
-              <>
-                <li>Your browser downloads Mitori's installer. Open it.</li>
-                <li>
-                  Mitori is not signed yet, so Windows may say it protected your PC: choose{" "}
-                  <strong className="text-fg">More info</strong>, then <strong className="text-fg">Run anyway</strong>.
-                </li>
-                <li>Mitori installs, starts, and asks where to keep your Library of videos.</li>
-              </>
-            )}
+            {(msix ? download.msix : download.exe).map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
           </ol>
-          <p className="mt-4 text-sm text-muted">Mitori updates itself: when a new version is ready, it asks before installing it.</p>
+          <p className="mt-4 text-sm text-muted">{download.updates}</p>
         </BlurFade>
         {release && release.notes.length > 0 && (
           <BlurFade inView delay={0.1}>
             <div className="rounded-2xl border border-line bg-panel p-6">
-              <h3 className="font-medium text-fg">What's new in {release.version}</h3>
+              <h3 className="font-medium text-fg">{download.whatsNew(release.version)}</h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-soft marker:text-muted [&_code]:text-fg [&_strong]:text-fg">
                 {release.notes.map((note, i) => (
                   <li key={i} dangerouslySetInnerHTML={{ __html: note }} />
@@ -396,13 +371,19 @@ function Download({ release }: { release: Release | null }) {
   );
 }
 
+type FaqKey = "mac" | "phone" | "annotate" | "year" | "trial" | "refund" | "computers";
+
 function Faq() {
-  const items: { q: string; a: React.ReactNode }[] = [
+  const { t, prices } = useI18n();
+  const { faq } = t;
+  // Tracked by their English question, so the numbers add up across languages.
+  const items: { key: FaqKey; q: string; a: React.ReactNode }[] = [
     {
-      q: "Is there a Mac version?",
+      key: "mac",
+      q: faq.mac.q,
       a: (
         <>
-          Not yet, Mitori is Windows only for now.{" "}
+          {faq.mac.a}{" "}
           <a
             href="#interest"
             onClick={() => {
@@ -411,39 +392,29 @@ function Faq() {
             }}
             className="text-accent underline underline-offset-4"
           >
-            Tell me when it's on Mac
+            {faq.mac.link}
           </a>
           .
         </>
       ),
     },
-    {
-      q: "Does it run on my phone?",
-      a: "No, Mitori is a desktop app. Film on your phone as usual, copy the videos to your PC and drag them in.",
-    },
-    {
-      q: "Do I need to annotate everything?",
-      a: "No. Mark as much or as little as you like. A few Lessons per Match already build your Work-on list; Positions and Attempts add the Analytics when you want them.",
-    },
-    {
-      q: "What happens after a year?",
-      a: `Mitori keeps working, along with any update released before your 12 months ended. To get newer versions, renew for ${price.renewal} (${price.founderRenewal} for founders). It costs the same however long you wait.`,
-    },
-    {
-      q: "What happens after the 7-day trial?",
-      a: "Your Library becomes read-only: you can still open, watch and review every Match, but not add or edit until you buy a licence.",
-    },
-    { q: "Can I get a refund?", a: "Yes, within 30 days of buying, no questions asked." },
-    { q: "How many computers can I use it on?", a: "Up to 3 Windows computers, for one person. Moving to a new computer frees a slot." },
+    { key: "phone", ...faq.phone },
+    { key: "annotate", ...faq.annotate },
+    { key: "year", q: faq.year.q, a: faq.year.a(prices) },
+    { key: "trial", ...faq.trial },
+    { key: "refund", ...faq.refund },
+    { key: "computers", ...faq.computers },
   ];
   return (
-    <Section id="faq" eyebrow="FAQ" title="Questions">
+    <Section id="faq" eyebrow={faq.eyebrow} title={faq.title}>
       <div className="max-w-3xl divide-y divide-line border-y border-line">
-        {items.map(({ q, a }) => (
+        {items.map(({ key, q, a }) => (
           <details
-            key={q}
+            key={key}
             className="group py-5"
-            onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && track("faq_opened", { question: q })}
+            onToggle={(e) =>
+              (e.currentTarget as HTMLDetailsElement).open && track("faq_opened", { question: DICTIONARIES.en.faq[key].q })
+            }
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium text-fg [&::-webkit-details-marker]:hidden">
               {q}
@@ -458,6 +429,7 @@ function Faq() {
 }
 
 function Footer() {
+  const { footer } = useI18n().t;
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 text-sm text-muted md:flex-row md:justify-between">
@@ -467,10 +439,12 @@ function Footer() {
         </div>
         <div className="max-w-xl space-y-3">
           <p>
-            Mitori includes <a className="underline hover:text-fg" href="https://ffmpeg.org">ffmpeg</a> under the{" "}
-            <a className="underline hover:text-fg" href={FFMPEG_LICENSE}>GNU GPL v3</a>. Where to get its complete source is in{" "}
-            <a className="underline hover:text-fg" href={FFMPEG_NOTICE}>this notice</a>, also in the{" "}
-            <code>licenses</code> folder of the installed app.
+            {footer.ffmpeg(
+              <a className="underline hover:text-fg" href="https://ffmpeg.org">ffmpeg</a>,
+              <a className="underline hover:text-fg" href={FFMPEG_LICENSE}>GNU GPL v3</a>,
+              <a className="underline hover:text-fg" href={FFMPEG_NOTICE}>{footer.notice}</a>,
+              <code>licenses</code>,
+            )}
           </p>
           <VideoCredit />
         </div>

@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
+import { useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark";
 const query = () => matchMedia("(prefers-color-scheme: dark)");
+/** The system's theme; light while the build prerenders the page. */
+const systemTheme = (): Theme => (typeof matchMedia === "function" && query().matches ? "dark" : "light");
 
 function stored(): Theme | null {
   try {
@@ -22,7 +25,8 @@ function stored(): Theme | null {
  */
 export function ThemeSwitch({ className }: { className?: string }) {
   const [choice, setChoice] = useState<Theme | null>(stored);
-  const [system, setSystem] = useState<Theme>(() => (query().matches ? "dark" : "light"));
+  const [system, setSystem] = useState<Theme>(systemTheme);
+  const t = useI18n().t.theme;
   const theme = choice ?? system;
 
   useEffect(() => {
@@ -50,8 +54,8 @@ export function ThemeSwitch({ className }: { className?: string }) {
     <AnimatedThemeToggler
       theme={theme}
       onThemeChange={change}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      title={theme === "dark" ? "Light theme" : "Dark theme"}
+      aria-label={theme === "dark" ? t.toLight : t.toDark}
+      title={theme === "dark" ? t.light : t.dark}
       className={cn(
         "grid size-8 place-items-center rounded-full border border-line text-muted transition hover:text-fg [&_svg]:size-4",
         className,

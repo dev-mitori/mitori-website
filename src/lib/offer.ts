@@ -1,16 +1,22 @@
 // The launch offer, from the "Mitori offer and price proposal" doc. Buyers in the
 // Americas see dollars (sales tax added at checkout); everyone else euros incl. VAT.
+// The amounts are the same in every page language; only their formatting changes.
 const americas = Intl.DateTimeFormat().resolvedOptions().timeZone?.startsWith("America/") ?? false;
 
-export const currency = americas ? "USD" : "EUR";
-const sign = americas ? "$" : "€";
-export const price = {
-  licence: `${sign}79`,
-  founder: `${sign}49`,
-  renewal: `${sign}39`,
-  founderRenewal: `${sign}29`,
-};
-export const taxNote = americas ? "plus sales tax where it applies" : "incl. VAT";
+export const currency: "USD" | "EUR" = americas ? "USD" : "EUR";
+export const AMOUNTS = { licence: 79, founder: 49, renewal: 39, founderRenewal: 29 };
+export type Prices = Record<keyof typeof AMOUNTS, string>;
+
+/** The offer's prices, written the way `locale` writes money: €49, 49 €, € 49. */
+export function formatPrices(locale: string): Prices {
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return {
+    licence: format.format(AMOUNTS.licence),
+    founder: format.format(AMOUNTS.founder),
+    renewal: format.format(AMOUNTS.renewal),
+    founderRenewal: format.format(AMOUNTS.founderRenewal),
+  };
+}
 
 // TODO(Noah): confirm the address people should write to.
 export const CONTACT = "hello@getmitori.com";
@@ -21,5 +27,5 @@ export const CHECKOUT_URL = "https://buy.polar.sh/polar_cl_xYgv6hiTBTC6Gu5PRENtW
 export const FOUNDER_LIMIT = 100;
 /** Set to false once the founder discount is used up: the page then shows the full price everywhere. */
 export const FOUNDER_OPEN = true;
-/** What Buy costs right now. */
-export const buyPrice = FOUNDER_OPEN ? price.founder : price.licence;
+/** Which price Buy costs right now. */
+export const buyPrice: keyof Prices = FOUNDER_OPEN ? "founder" : "licence";

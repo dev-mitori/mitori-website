@@ -10,10 +10,10 @@ export const en = {
     home: {
       title: "Mitori: study your recorded grappling Matches",
       description:
-        "Mitori is a Windows app for Jiu-Jitsu and grappling athletes: mark what happened in your recorded Matches, see what works for you, and keep a short list of what to work on. Your videos stay on your computer.",
+        "Mitori is a desktop app for Jiu-Jitsu and grappling athletes: mark what happened in your recorded Matches, see what works for you, and keep a short list of what to work on. Your videos stay on your computer.",
       ogTitle: "Mitori: study your recorded Matches",
       ogDescription:
-        "Mark what happened, see what works, keep a short list of what to work on. A Windows app for grapplers. Your videos stay on your computer.",
+        "Mark what happened, see what works, keep a short list of what to work on. A desktop app for grapplers. Your videos stay on your computer.",
     },
     thanks: {
       title: "Thank you for buying Mitori",
@@ -40,11 +40,11 @@ export const en = {
   hero: {
     founderBadge: (founder: string, limit: number) => `✦ Founder price ${founder} for the first ${limit} buyers`,
     title: "Study your recorded Matches.",
-    lead: "Mitori is a Windows app for Jiu-Jitsu and grappling athletes. Mark what happened, see what works for you, and keep a short list of what to work on.",
+    lead: "Mitori is a desktop app for Jiu-Jitsu and grappling athletes. Mark what happened, see what works for you, and keep a short list of what to work on.",
     leadStrong: "Your videos stay on your computer.",
     trial: "Download the free 7-day trial",
-    smallFounder: (p: Prices, limit: number) => `Windows 10 and 11. ${p.founder} for the first ${limit} buyers, then ${p.licence}. 30-day refund.`,
-    small: (p: Prices) => `Windows 10 and 11. ${p.licence} once. 30-day refund.`,
+    smallFounder: (p: Prices, limit: number) => `Windows, plus macOS and Linux previews when available. ${p.founder} for the first ${limit} buyers, then ${p.licence}. 30-day refund.`,
+    small: (p: Prices) => `Windows, plus macOS and Linux previews when available. ${p.licence} once. 30-day refund.`,
   },
   problem: {
     eyebrow: "The problem",
@@ -87,11 +87,11 @@ export const en = {
     starting: "Starting Mitori…",
     start: "▶ Try it live in your browser",
     notices: {
-      import: "Importing your own videos needs the Windows app. Try it with your footage in the free 7-day trial.",
+      import: "Importing your own videos needs the desktop app. Try it with your footage in the free 7-day trial.",
       buy: "This is the demo in your browser. Buying is on this page.",
-      relink: "In the Windows app your videos stay on your computer. The demo has nothing to relink.",
-      folder: "In the Windows app your Library is a folder on your computer. The demo keeps it in this tab until you reload.",
-      licence: "Licence keys are entered in the Windows app.",
+      relink: "In the desktop app your videos stay on your computer. The demo has nothing to relink.",
+      folder: "In the desktop app your Library is a folder on your computer. The demo keeps it in this tab until you reload.",
+      licence: "Licence keys are entered in the desktop app.",
     },
     buy: "Buy Mitori",
     trial: "Download the free trial",
@@ -126,8 +126,8 @@ export const en = {
     points: [
       "Every feature, no tiers",
       "12 months of updates, major ones included",
-      "Up to 3 Windows computers",
-      "7-day free trial",
+      "3 Activations shared across Windows, macOS and Linux",
+      "7-day Trial per operating-system installation",
       "30-day refund, no questions",
       "Keep the version you have forever",
     ],
@@ -142,7 +142,7 @@ export const en = {
       interest_coach_review: "Have a black belt review one of my Matches in Mitori",
       interest_annotation_pack: "Annotated top-level Matches for one guard",
       interest_coach_licence: "I coach and want to review my students' Matches",
-      interest_mac: "Tell me when Mitori is on Mac",
+      interest_mac: "Tell me when the Mac preview is verified",
     },
     call: "I'm up for a 20-minute call about how I study my Matches",
     email: "Email",
@@ -164,10 +164,33 @@ export const en = {
   download: {
     eyebrow: "Download",
     title: "Try Mitori free for 7 days.",
-    button: "Download for Windows",
-    buttonVersion: (version: string) => `Download Mitori ${version} for Windows`,
+    platformLabel: "Operating system",
+    platforms: { windows: "Windows", macos: "macOS · Apple Silicon", linux: "Linux · x86_64" },
+    button: (platform: string) => `Download for ${platform}`,
+    buttonVersion: (version: string, platform: string) => `Download Mitori ${version} for ${platform}`,
+    unavailable: "This platform's download is currently unavailable. Please try again later.",
     released: (version: string, date: string) => `Version ${version}, released ${date}.`,
-    requirements: "Windows 10 (version 2004 or newer) or Windows 11.",
+    requirements: {
+      windows: "Windows 10 (version 2004 or newer) or Windows 11.",
+      macos: "Apple Silicon Macs, provisionally macOS 13.3 or later. Intel Macs are not included.",
+      linux: "x86_64. Initial targets: Ubuntu 24.04 and 26.04; other distributions are best effort.",
+    },
+    preview: "Preview",
+    previewNotes: {
+      macos: "Unverified preview. We have not yet tested on a Mac. Installation, playback and updates may have bugs.",
+      linux: "Native installation, playback and updates are still being verified for the initial target systems.",
+    },
+    dmg: [
+      <>Open the DMG and drag Mitori into Applications.</>,
+      <>Open Mitori. If macOS blocks it, review the warning and approve it in <B>System Settings → Privacy &amp; Security → Open Anyway</B>.</>,
+      <>The preview is ad-hoc signed, without Apple notarisation. Mitori then asks where to keep your Library.</>,
+    ],
+    appimage: [
+      <>Save the AppImage in a folder you can write to, so Mitori can install its updates there.</>,
+      <>In the file's properties, allow executing it as a program, then open it.</>,
+      <>If your system requires FUSE, install its FUSE 2 compatibility package (<Code>libfuse2t64</Code> on Ubuntu 24.04). Mitori then asks where to keep your Library.</>,
+    ],
+    libraryTransfer: "Moving your Library? Finish or cancel all imports, close Mitori, then copy the entire Library folder. The receiving app must understand that Library version; update it if asked.",
     installing: "Installing",
     msix: [
       <>Your browser downloads <Code>Mitori.appinstaller</Code>. Open it.</>,
@@ -186,9 +209,9 @@ export const en = {
     eyebrow: "FAQ",
     title: "Questions",
     mac: {
-      q: "Is there a Mac version?",
-      a: "Not yet, Mitori is Windows only for now.",
-      link: "Tell me when it's on Mac",
+      q: "Does Mitori run on macOS and Linux?",
+      a: "Apple Silicon macOS and x86_64 Linux previews appear in Downloads when their packages are available. They remain previews until native verification is complete.",
+      link: "See platform downloads",
     },
     phone: {
       q: "Does it run on my phone?",
@@ -208,7 +231,7 @@ export const en = {
       a: "Your Library becomes read-only: you can still open, watch and review every Match, but not add or edit until you buy a licence.",
     },
     refund: { q: "Can I get a refund?", a: "Yes, within 30 days of buying, no questions asked." },
-    computers: { q: "How many computers can I use it on?", a: "Up to 3 Windows computers, for one person. Moving to a new computer frees a slot." },
+    computers: { q: "How many installations can I activate?", a: "Three OS installations in total across Windows, macOS and Linux, for one person. Dual boot uses two Activations. Deactivate an old Activation to free its place." },
   },
   footer: {
     ffmpeg: (ffmpeg: ReactNode, licence: ReactNode, notice: ReactNode, folder: ReactNode) => (
@@ -230,12 +253,11 @@ export const en = {
         away.
       </>,
     ],
-    download: "Download Mitori for Windows",
-    downloadVersion: (version: string) => `Download Mitori ${version} for Windows`,
     help: (email: ReactNode) => (
       <>
-        Your key works on up to 3 computers. To move it, deactivate it in Settings first, or free a computer in Polar's customer
-        portal (linked in the same email). Anything wrong? Write to {email}.
+        Your key has three Activations shared across Windows, macOS and Linux. Each OS installation counts separately, including
+        dual boot. Deactivate an old Activation in Settings or Polar's customer portal (linked in the same email) to free its
+        place. Anything wrong? Write to {email}.
       </>
     ),
   },

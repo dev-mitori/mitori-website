@@ -60,10 +60,10 @@ function downloadClicked(release: Release | null, placement: string) {
 const trackedPrices = formatPrices("en");
 
 function BuyButton({ placement, className }: { placement: string; className?: string }) {
-  const { t, prices } = useI18n();
+  const { t, prices, lang } = useI18n();
   return (
     <a
-      href={CHECKOUT_URL}
+      href={CHECKOUT_URL[lang]}
       onClick={() => track("buy_clicked", { placement, currency, price: trackedPrices[buyPrice] })}
       className={cn(
         "inline-flex h-12 items-center justify-center rounded-full border border-fg/15 bg-fg/5 px-6 font-semibold text-fg transition hover:border-accent hover:bg-accent/10",
@@ -214,12 +214,12 @@ function HowItWorks() {
 }
 
 function TryIt({ release }: { release: Release | null }) {
-  const { tryIt } = useI18n().t;
+  const { t: { tryIt }, lang } = useI18n();
   return (
     <Section id="demo" eyebrow={tryIt.eyebrow} title={tryIt.title}>
       <BlurFade inView>
         <LiveDemo
-          buyHref={CHECKOUT_URL}
+          buyHref={CHECKOUT_URL[lang]}
           onDownload={() => {
             downloadClicked(release, "demo");
             location.href = release?.href ?? DOWNLOAD_FALLBACK;

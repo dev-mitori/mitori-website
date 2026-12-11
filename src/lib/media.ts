@@ -1,7 +1,6 @@
 // Where each page language finds its screenshots and its build of the demo, and the
-// demo Match's title (the editor screenshot's window title). Until the demo and the
-// screenshots exist per language, every language uses the English set: point a
-// language at its own folders here when they do.
+// demo Match's title (the editor screenshot's window title). One demo build serves
+// every language through its ?lang parameter.
 import type { Lang } from "@/i18n";
 
 export type Media = {
@@ -17,6 +16,6 @@ const english: Media = { screens: "/screens/", demo: "/demo/", editorTitle: "1st
 
 export const MEDIA: Record<Lang, Media> = {
   en: english,
-  de: english,
-  "pt-br": english,
+  de: { screens: "/screens/de/", demo: "/demo/?lang=de", editorTitle: "Erstes Match" },
+  "pt-br": { screens: "/screens/pt-br/", demo: "/demo/?lang=pt-br", editorTitle: "Primeira luta" },
 };

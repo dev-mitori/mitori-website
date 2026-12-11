@@ -112,7 +112,7 @@ export const de: Dictionary = {
       { head: "Versuche und Reaktionen", body: "Wer was wann versucht hat und wie es ausging: gescheitert, erreicht oder führte zum nächsten Versuch." },
       { head: "Wertungen mit vorgeschlagenen Punkten", body: "Punkte, Vorteile und Strafen nach deinem Regelwerk, mit Live-Punktestand. Halte fest, was verdient war und was gegeben wurde." },
       { head: "Erkenntnisse, sortiert nach Themen", body: "Fehler, Chancen und was du gut gemacht hast, gesammelt in wiederkehrenden Themen, die zu deinen Baustellen werden." },
-      { head: "Gegner und Gürtel im Verlauf", body: "Deine Bilanz gegen jeden Trainingspartner und Wettkampfgegner, mit seinem Gürtel zur Zeit jedes Matches." },
+      { head: "Gegner und Gürtel im Verlauf", body: "Deine Bilanz gegen jeden Gegner, im Training wie im Wettkampf, mit seinem Gürtel zur Zeit jedes Matches." },
       { head: "Sparring und Wettkampf", body: "Teil eine lange Open-Mat-Aufnahme in Matches auf; gib Wettkampf-Matches ihr Turnier und ihr Matchergebnis." },
     ],
   },

@@ -113,7 +113,7 @@ export const ptBr: Dictionary = {
       { head: "Tentativas e respostas", body: "Quem tentou o quê, quando e como terminou: falhou, conseguiu ou levou à próxima tentativa." },
       { head: "Pontuação com pontos sugeridos", body: "Pontos, vantagens e punições pelo seu regulamento, com placar ao vivo. Marque o que foi merecido e o que foi marcado." },
       { head: "Lições organizadas em temas", body: "Erros, oportunidades e o que você mandou bem, reunidos em temas recorrentes que viram os seus pontos a trabalhar." },
-      { head: "Adversários e faixas ao longo do tempo", body: "O seu cartel contra cada parceiro de treino e adversário de campeonato, com a faixa dele na época de cada luta." },
+      { head: "Adversários e faixas ao longo do tempo", body: "O seu cartel contra cada adversário, no treino e em campeonato, com a faixa dele na época de cada luta." },
       { head: "Treino e competição", body: "Divida uma gravação longa de open mat em lutas; dê às lutas de competição o seu campeonato e resultado." },
     ],
   },

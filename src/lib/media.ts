@@ -1,6 +1,7 @@
 // Where each page language finds its screenshots and its build of the demo, and the
 // demo Match's title (the editor screenshot's window title). One demo build serves
-// every language through its ?lang parameter.
+// every language through its ?lang parameter; English asks for it too, so the demo
+// does not fall back to the visitor's browser language.
 import type { Lang } from "@/i18n";
 
 export type Media = {
@@ -12,7 +13,7 @@ export type Media = {
   editorTitle: string;
 };
 
-const english: Media = { screens: "/screens/", demo: "/demo/", editorTitle: "1st Round" };
+const english: Media = { screens: "/screens/", demo: "/demo/?lang=en", editorTitle: "1st Round" };
 
 export const MEDIA: Record<Lang, Media> = {
   en: english,

@@ -15,7 +15,7 @@ The site speaks English (`/`), German (`/de/`) and Brazilian Portuguese (`/pt-br
 - **Text** lives in `src/i18n/en.tsx` (the source), `de.tsx` and `pt-br.tsx`. The German and pt-BR dictionaries are typed against the English one, so a missing or extra key fails `npm run build`. Use the canonical words and rules of the app repository's `docs/translating.md`: *du* and English BJJ terms in German, *você* and academy terms in pt-BR. pt-BR is beta until a Brazilian practitioner has reviewed it.
 - **Switcher and hint.** The header's switcher links to the same page in the other languages, keeping the place on it. There is no redirect: when the browser's language is another of the three, a small hint suggests that page, in that language. Dismissing it, or picking a language, is kept in `localStorage` (`language-hint`).
 - **Prices** keep their amount and currency on every page and are written the page language's way (€49, 49 €, € 49).
-- **Screenshots and demo** per language: `src/lib/media.ts` says which folders each language uses. Until each language has its own, all use `public/screens/` and `public/demo/`.
+- **Screenshots and demo** per language: `src/lib/media.ts` says where each language finds them. The screenshots are taken in each language: English in `public/screens/`, German in `public/screens/de/`, pt-BR in `public/screens/pt-br/`. One demo build in `public/demo/` serves every language, asked for with `?lang=` (`/demo/?lang=en`, `?lang=de`, `?lang=pt-br`); without it the demo would follow the browser's language.
 - **Release notes** on the Download section come from the feed's `## Deutsch` or `## Português` section on those pages, and the English part otherwise.
 
 The page follows the outline in the "Mitori offer and price proposal" doc, selling right away instead of a waitlist: hero with the free trial download and Buy at the founder price, the problem, how it works, built for grappling, pricing with an "Also interested?" form, privacy, download, FAQ. Prices, the Polar checkout link and the founder limit live in `src/lib/offer.ts`; when the founder discount is used up, set `FOUNDER_OPEN` to false there and the page shows the full price everywhere (visitors in the Americas see dollars, everyone else euros incl. VAT).
@@ -50,8 +50,9 @@ Interest emails live in PostHog: filter `interest_submitted` events and export t
 
 ## The app on the page
 
-- `public/screens/*.webp`: screenshots of the real app, taken from the browser demo at 1280×800 (2×)
-  by the app repo's `scripts/demo-screenshots.mjs`.
+- `public/screens/*.webp`, `public/screens/de/*.webp`, `public/screens/pt-br/*.webp`: screenshots of
+  the real app in each language, taken from the browser demo at 1280×800 (2×) by the app repo's
+  `scripts/demo-screenshots.mjs`.
 - `public/demo/`: the real app running in the browser, a build of the app repo's frontend
   (`npm run build:demo` there, which swaps its Tauri adapters for in-browser ones: SQLite in
   WebAssembly with a seeded Library, nothing persisted or uploaded). Each app release opens a

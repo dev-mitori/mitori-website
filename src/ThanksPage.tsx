@@ -1,18 +1,16 @@
 import { useEffect } from "react";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { DotPattern } from "@/components/magicui/dot-pattern";
-import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import { PlatformDownloads } from "@/components/PlatformDownloads";
 import { LanguageHint, LanguageSwitch } from "@/components/Language";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { pagePath, useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
 import { CONTACT } from "@/lib/offer";
-import { DOWNLOAD_FALLBACK, useLatestRelease } from "@/lib/release";
 
 // Polar's checkout sends buyers here: getmitori.com/thanks/?checkout_id={CHECKOUT_ID}
 export function Thanks() {
   const { lang, t } = useI18n();
-  const release = useLatestRelease();
   useEffect(() => {
     // Only after a checkout: switching the page language leaves the checkout id behind.
     const checkout = new URLSearchParams(location.search).get("checkout_id");
@@ -55,18 +53,7 @@ export function Thanks() {
           </ol>
         </BlurFade>
         <BlurFade delay={0.24} className="mt-10">
-          <ShimmerButton
-            type="button"
-            onClick={() => {
-              track("download_clicked", { version: release?.version ?? null, package: release?.package ?? null, placement: "thanks" });
-              location.href = release?.href ?? DOWNLOAD_FALLBACK;
-            }}
-            background="linear-gradient(135deg, var(--cta-from), var(--cta-to))"
-            shimmerColor="var(--cta-shimmer)"
-            className="h-12 px-7 text-[15px] font-semibold"
-          >
-            {release ? t.thanks.downloadVersion(release.version) : t.thanks.download}
-          </ShimmerButton>
+          <PlatformDownloads placement="thanks" />
           <p className="mt-8 text-sm text-muted">
             {t.thanks.help(<a className="text-body underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>)}
           </p>

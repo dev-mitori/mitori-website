@@ -8,14 +8,71 @@ const APP_INSTALLER = "https://updates.getmitori.com/stable/Mitori.appinstaller"
 /** Without the feed (or JavaScript) this still forwards to the current download. */
 export const DOWNLOAD_FALLBACK = "https://updates.getmitori.com/stable/download/";
 
+export const PLATFORMS = ["windows", "macos", "linux"] as const;
+export type Platform = (typeof PLATFORMS)[number];
+export const RELEASE_FEEDS: Record<Platform, string> = {
+  windows: FEED,
+  macos: "https://updates.getmitori.com/stable/macos-aarch64/latest.json",
+  linux: "https://updates.getmitori.com/stable/linux-x86_64/latest.json",
+};
+export type Releases = Record<Platform, Release | null>;
+
 export type Release = {
+  platform: Platform;
   version: string;
   date: string;
   href: string;
-  package: "msix" | "exe";
+  package: "msix" | "exe" | "dmg" | "appimage";
+  status: "preview" | "supported";
+  minimumSystem?: string;
   /** The notes' Markdown bullets, as HTML: **bold** and `code` are all they use. */
   notes: string[];
 };
+
+const object = (value: unknown): Record<string, unknown> | null =>
+  value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+
+function packageUrl(value: unknown, extension: RegExp): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && extension.test(url.pathname) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Initial-install packages are distinct from the Tauri updater payload. */
+export function parseRelease(value: unknown, platform: Platform, lang: Lang): Release | null {
+  const feed = object(value);
+  const download = object(feed?.download);
+  const pubDate = platform === "windows" ? feed?.pubDate : feed?.pub_date;
+  const date = typeof pubDate === "string" ? new Date(pubDate) : null;
+  if (!feed || typeof feed.version !== "string" || !feed.version.trim() || !date || Number.isNaN(date.getTime())) return null;
+  const common = {
+    platform,
+    version: feed.version,
+    date: date.toLocaleDateString(LANG_INFO[lang].locale, { dateStyle: "long" }),
+    notes: notePoints(typeof feed.notes === "string" ? feed.notes : "", lang),
+  };
+  if (platform === "windows") {
+    const url = packageUrl(feed.msixUrl, /\.msix$/i) ?? packageUrl(feed.url, /\.(msix|exe)$/i);
+    if (!url) return null;
+    const msix = /\.msix$/i.test(new URL(url).pathname);
+    return { ...common, href: msix ? APP_INSTALLER : url, package: msix ? "msix" : "exe", status: "supported" };
+  }
+  if (!download || typeof download.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(download.sha256)) return null;
+  const expectedPackage = platform === "macos" ? "dmg" : "appimage";
+  const href = packageUrl(download.url, platform === "macos" ? /\.dmg$/i : /\.AppImage$/i);
+  if (download.package !== expectedPackage || !href || !["preview", "supported"].includes(String(download.status))) return null;
+  return {
+    ...common,
+    href,
+    package: expectedPackage,
+    status: download.status as "preview" | "supported",
+    minimumSystem: typeof download.minimumSystem === "string" ? download.minimumSystem : undefined,
+  };
+}
 
 const escape = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -49,25 +106,26 @@ export function notePoints(notes: string, lang: Lang): string[] {
     .map(([, text]) => inline(text));
 }
 
-export function useLatestRelease() {
+export async function loadRelease(platform: Platform, lang: Lang, signal?: AbortSignal): Promise<Release | null> {
+  try {
+    const response = await fetch(RELEASE_FEEDS[platform], { cache: "no-cache", signal });
+    return response.ok ? parseRelease(await response.json(), platform, lang) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function useLatestReleases() {
   const { lang } = useI18n();
-  const [release, setRelease] = useState<Release | null>(null);
+  const [releases, setReleases] = useState<Releases>({ windows: null, macos: null, linux: null });
   useEffect(() => {
-    fetch(FEED, { cache: "no-cache" })
-      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then((feed: { version: string; url: string; pubDate: string; notes?: string }) => {
-        const msix = /\.msix$/i.test(new URL(feed.url).pathname);
-        setRelease({
-          version: feed.version,
-          date: new Date(feed.pubDate).toLocaleDateString(LANG_INFO[lang].locale, { dateStyle: "long" }),
-          href: msix ? APP_INSTALLER : feed.url,
-          package: msix ? "msix" : "exe",
-          notes: notePoints(feed.notes ?? "", lang),
-        });
-      })
-      .catch(() => {
-        /* The link already forwards to the current download. */
+    const controller = new AbortController();
+    for (const platform of PLATFORMS) {
+      void loadRelease(platform, lang, controller.signal).then((release) => {
+        if (!controller.signal.aborted) setReleases((current) => ({ ...current, [platform]: release }));
       });
+    }
+    return () => controller.abort();
   }, [lang]);
-  return release;
+  return releases;
 }

@@ -1,5 +1,6 @@
-// TEMPORARY password screen. To remove: delete this file and the <PasswordGate>
-// wrappers in src/main.tsx and src/thanks.tsx. Not real security: the password is in the page.
+// TEMPORARY password screen. To remove: delete this file, the <PasswordGate>
+// wrappers in src/main.tsx and src/thanks.tsx, and the "data-gated" script and style in
+// index.html and thanks/index.html. Not real security: the password is in the page.
 import { useState, type FormEvent, type ReactNode } from "react";
 
 const PASSWORD = "6767";

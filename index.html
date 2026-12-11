@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--head-->
   <title>Mitori: study your recorded grappling Matches</title>
   <meta name="description" content="Mitori is a Windows app for Jiu-Jitsu and grappling athletes: mark what happened in your recorded Matches, see what works for you, and keep a short list of what to work on. Your videos stay on your computer.">
   <meta property="og:title" content="Mitori: study your recorded Matches">
   <meta property="og:description" content="Mark what happened, see what works, keep a short list of what to work on. A Windows app for grapplers. Your videos stay on your computer.">
-  <meta property="og:url" content="https://getmitori.com/">
+  <!--/head-->
   <meta property="og:image" content="https://getmitori.com/icon.png">
   <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
@@ -20,6 +21,11 @@
       document.documentElement.classList.toggle("dark", dark);
     })();
   </script>
+  <script>
+    // TEMPORARY, with src/PasswordGate.tsx: hide the prerendered page until the password is in.
+    try { if (localStorage.getItem("mitori-gate") !== "6767") document.documentElement.setAttribute("data-gated", ""); } catch (e) {}
+  </script>
+  <style>[data-gated] [data-prerendered] { visibility: hidden; }</style>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon.png">
@@ -35,19 +41,20 @@
         defaults: "2026-08-30",
         cookieless_mode: "always",
       });
-      posthog.register({ app: "website" });
+      // The page language (en, de, pt-BR), as the app registers its own.
+      posthog.register({ app: "website", language: document.documentElement.lang });
     }
   </script>
 </head>
 <body>
-  <div id="root">
+  <div id="root"><!--app-->
     <noscript>
       <p style="font-family:system-ui;max-width:40rem;margin:4rem auto;padding:0 1.5rem">
         Mitori is a Windows app for studying your recorded Jiu-Jitsu and grappling Matches.
         <a href="https://updates.getmitori.com/stable/download/">Download for Windows</a>.
       </p>
     </noscript>
-  </div>
+  <!--/app--></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

@@ -2,27 +2,24 @@ import { useEffect } from "react";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { DotPattern } from "@/components/magicui/dot-pattern";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
+import { LanguageHint, LanguageSwitch } from "@/components/Language";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { pagePath, useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
 import { CONTACT } from "@/lib/offer";
 import { DOWNLOAD_FALLBACK, useLatestRelease } from "@/lib/release";
 
 // Polar's checkout sends buyers here: getmitori.com/thanks/?checkout_id={CHECKOUT_ID}
 export function Thanks() {
+  const { lang, t } = useI18n();
   const release = useLatestRelease();
   useEffect(() => {
+    // Only after a checkout: switching the page language leaves the checkout id behind.
     const checkout = new URLSearchParams(location.search).get("checkout_id");
-    track("purchase_completed", { checkout_id: checkout });
+    if (checkout) track("purchase_completed", { checkout_id: checkout });
   }, []);
 
-  const steps = [
-    <>Your licence key is in the email from Polar (check spam if it isn't there in a few minutes).</>,
-    <>Download and install Mitori, if you haven't already.</>,
-    <>
-      In Mitori, open <strong className="text-fg">Settings</strong>, then <strong className="text-fg">Licence</strong>, paste the key
-      and choose <strong className="text-fg">Activate</strong>. Mitori is unlocked straight away.
-    </>,
-  ];
+  const steps = t.thanks.steps;
 
   return (
     <div className="relative isolate min-h-screen overflow-x-clip bg-ink px-6 text-fg antialiased">
@@ -30,17 +27,20 @@ export function Thanks() {
       <div className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(36rem_20rem_at_50%_0%,var(--glow),transparent)]" />
       <main className="mx-auto max-w-2xl py-20 sm:py-28">
         <BlurFade>
-<div className="flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2.5 font-semibold text-fg">
-            <img src="/icon.svg" alt="" className="size-7" />
-            Mitori
-          </a>
-            <ThemeSwitch />
+          <div className="flex items-center justify-between">
+            <a href={pagePath(lang, "home")} className="flex items-center gap-2.5 font-semibold text-fg">
+              <img src="/icon.svg" alt="" className="size-7" />
+              Mitori
+            </a>
+            <div className="flex items-center gap-3">
+              <LanguageSwitch page="thanks" />
+              <ThemeSwitch />
+            </div>
           </div>
         </BlurFade>
         <BlurFade delay={0.08}>
-          <h1 className="mt-12 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">Thank you for buying Mitori.</h1>
-          <p className="mt-4 text-lg text-soft">You're one of the first. Here's how to activate it.</p>
+          <h1 className="mt-12 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">{t.thanks.title}</h1>
+          <p className="mt-4 text-lg text-soft">{t.thanks.lead}</p>
         </BlurFade>
         <BlurFade delay={0.16}>
           <ol className="mt-10 space-y-5">
@@ -65,15 +65,14 @@ export function Thanks() {
             shimmerColor="var(--cta-shimmer)"
             className="h-12 px-7 text-[15px] font-semibold"
           >
-            {release ? `Download Mitori ${release.version} for Windows` : "Download Mitori for Windows"}
+            {release ? t.thanks.downloadVersion(release.version) : t.thanks.download}
           </ShimmerButton>
           <p className="mt-8 text-sm text-muted">
-            Your key works on up to 3 computers. To move it, deactivate it in Settings first, or free a computer in Polar's customer
-            portal (linked in the same email). Anything wrong? Write to{" "}
-            <a className="text-body underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+            {t.thanks.help(<a className="text-body underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>)}
           </p>
         </BlurFade>
       </main>
+      <LanguageHint page="thanks" />
     </div>
   );
 }

@@ -2,20 +2,31 @@
 // (public/demo/, built from the app with `npm run build:demo`). The demo keeps a
 // seeded Library in memory; nothing leaves the visitor's browser.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
+import { MEDIA } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 /** The demo's fixed size: the app's layout at a typical laptop window. */
 const APP_WIDTH = 1280;
 const APP_HEIGHT = 800;
 
+/** Each screen's file in the language's screenshot folder and its route in the demo. Names and alt texts are in the dictionaries. */
 export const SCREENS = {
-  library: { title: "Library", alt: "Mitori's Library: a list of Matches with date, Opponent, Event and result", src: "/screens/library.webp", route: "#/" },
-  editor: { title: "1st Round", alt: "Mitori's Match editor: the video, a scoreboard, and a timeline of Positions, Attempts, Score and Lessons", src: "/screens/editor.webp", route: "#/matches/15" },
-  analytics: { title: "Analytics", alt: "Mitori's Analytics overview: win rate, record by method, points and Matches per month", src: "/screens/analytics.webp", route: "#/analytics" },
-  workOn: { title: "Work-on", alt: "Mitori's Work-on list: Themes to fix and to expand", src: "/screens/work-on.webp", route: "#/work-on" },
+  library: { file: "library.webp", route: "#/" },
+  editor: { file: "editor.webp", route: "#/matches/15" },
+  analytics: { file: "analytics.webp", route: "#/analytics" },
+  workOn: { file: "work-on.webp", route: "#/work-on" },
 } as const;
 type Screen = keyof typeof SCREENS;
+
+/** The screen's window title, tab name and alt text, and its screenshot, in the page language. */
+function useScreen(screen: Screen) {
+  const { lang, t } = useI18n();
+  const media = MEDIA[lang];
+  const { tab, alt } = t.demo.screens[screen];
+  return { tab, alt, title: screen === "editor" ? media.editorTitle : tab, src: media.screens + SCREENS[screen].file };
+}
 
 function AppWindow({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -38,22 +49,22 @@ function AppWindow({ title, children, className }: { title: string; children: Re
 
 /** The match in the demo and the screenshots is CC BY: this credit must stay wherever they appear. */
 export function VideoCredit({ className }: { className?: string }) {
+  const { credit } = useI18n().t;
   return (
     <p className={className}>
-      Match video:{" "}
+      {credit.before}{" "}
       <a className="underline hover:text-fg" href="https://youtu.be/851V3cmB7i0">
         "2021 BJJ NAGA Tournament, Best Match"
       </a>{" "}
-      by Josh's Active Adventures, under{" "}
-      <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped,
-      scaled and re-encoded without sound. Its annotations are real; the other Matches and all names are made up.
+      {credit.by}{" "}
+      <a className="underline hover:text-fg" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, {credit.after}
     </p>
   );
 }
 
 /** A screenshot of the app in its window. */
 export function AppScreenshot({ screen, className, eager }: { screen: Screen; className?: string; eager?: boolean }) {
-  const { title, alt, src } = SCREENS[screen];
+  const { title, alt, src } = useScreen(screen);
   return (
     <AppWindow title={title} className={className}>
       <img
@@ -69,16 +80,11 @@ export function AppScreenshot({ screen, className, eager }: { screen: Screen; cl
 }
 
 type Notice = "import" | "buy" | "relink" | "folder" | "licence";
-const NOTICES: Record<Notice, string> = {
-  import: "Importing your own videos needs the Windows app. Try it with your footage in the free 7-day trial.",
-  buy: "This is the demo in your browser. Buying is on this page.",
-  relink: "In the Windows app your videos stay on your computer. The demo has nothing to relink.",
-  folder: "In the Windows app your Library is a folder on your computer. The demo keeps it in this tab until you reload.",
-  licence: "Licence keys are entered in the Windows app.",
-};
+const NOTICES: readonly Notice[] = ["import", "buy", "relink", "folder", "licence"];
 
 /** The app at its own size, scaled to fit the column. */
 function ScaledFrame({ route, onLoad }: { route: string; onLoad: () => void }) {
+  const { lang, t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(1);
@@ -108,8 +114,8 @@ function ScaledFrame({ route, onLoad }: { route: string; onLoad: () => void }) {
     <div ref={box} className="relative w-full overflow-hidden" style={{ height: APP_HEIGHT * scale }}>
       <iframe
         ref={frame}
-        title="Mitori, running in your browser"
-        src={`/demo/${route}`}
+        title={t.demo.frameTitle}
+        src={`${MEDIA[lang].demo}${route}`}
         onLoad={onLoad}
         className="absolute top-0 left-0 origin-top-left border-0 bg-white"
         style={{ width: APP_WIDTH, height: APP_HEIGHT, transform: `scale(${scale})` }}
@@ -120,6 +126,7 @@ function ScaledFrame({ route, onLoad }: { route: string; onLoad: () => void }) {
 
 /** Screenshots that turn into the real app on request. */
 export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyHref: string }) {
+  const { demo } = useI18n().t;
   const [screen, setScreen] = useState<Screen>("editor");
   const [live, setLive] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -129,7 +136,7 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
     const listen = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.data?.source !== "mitori-demo") return;
       const kind = event.data.notice as Notice;
-      if (!(kind in NOTICES)) return;
+      if (!NOTICES.includes(kind)) return;
       setNotice(kind);
       track("demo_notice", { notice: kind });
     };
@@ -144,7 +151,7 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
 
   return (
     <div>
-      <div role="tablist" aria-label="Screens" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label={demo.tabsLabel} className="mb-4 flex flex-wrap gap-2">
         {(Object.keys(SCREENS) as Screen[]).map((key) => (
           <button
             key={key}
@@ -160,18 +167,18 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
               screen === key ? "border-accent bg-accent/10 text-fg" : "border-line text-soft hover:text-fg",
             )}
           >
-            {key === "editor" ? "Match editor" : SCREENS[key].title}
+            {demo.screens[key].tab}
           </button>
         ))}
       </div>
 
       <div className="relative">
         {live ? (
-          <AppWindow title="Demo Library">
+          <AppWindow title={demo.windowTitle}>
             <div className="relative">
               <ScaledFrame route={SCREENS[screen].route} onLoad={() => setLoaded(true)} />
               {!loaded && (
-                <div className="absolute inset-0 grid place-items-center bg-white text-sm text-zinc-500">Starting Mitori…</div>
+                <div className="absolute inset-0 grid place-items-center bg-white text-sm text-zinc-500">{demo.starting}</div>
               )}
             </div>
           </AppWindow>
@@ -184,7 +191,7 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
                 onClick={start}
                 className="rounded-full bg-fg px-6 py-3 font-semibold text-ink shadow-xl transition hover:opacity-90"
               >
-                ▶ Try it live in your browser
+                {demo.start}
               </button>
             </div>
           </>
@@ -193,27 +200,25 @@ export function LiveDemo({ onDownload, buyHref }: { onDownload: () => void; buyH
 
       {notice ? (
         <div role="status" className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 text-sm text-body sm:flex-row sm:items-center sm:justify-between">
-          <p>{NOTICES[notice]}</p>
+          <p>{demo.notices[notice]}</p>
           <div className="flex shrink-0 gap-2">
             {notice === "buy" ? (
               <a href={buyHref} className="rounded-full bg-accent-strong px-4 py-2 font-semibold text-white hover:bg-accent">
-                Buy Mitori
+                {demo.buy}
               </a>
             ) : (
               <button type="button" onClick={onDownload} className="rounded-full bg-fg px-4 py-2 font-semibold text-ink hover:opacity-85">
-                Download the free trial
+                {demo.trial}
               </button>
             )}
-            <button type="button" onClick={() => setNotice(null)} className="rounded-full px-3 py-2 text-muted hover:text-fg" aria-label="Dismiss">
+            <button type="button" onClick={() => setNotice(null)} className="rounded-full px-3 py-2 text-muted hover:text-fg" aria-label={demo.dismiss}>
               ✕
             </button>
           </div>
         </div>
       ) : (
         <p className="mt-4 text-sm text-muted">
-          {live
-            ? "This is the real app, with a made-up Library. Scrub, add Attempts, open Analytics: your changes last until you reload. Nothing is sent anywhere."
-            : "The real app, with a made-up Library. On a computer you can open it right here, no download needed."}
+          {live ? demo.live : demo.idle}
         </p>
       )}
       <VideoCredit className="mt-2 text-xs text-muted" />

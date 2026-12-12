@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "vitest run src",
+    "test:ui": "playwright test",
     "build": "tsc --noEmit && vite build && vite build --ssr src/prerender.tsx --outDir node_modules/.prerender --emptyOutDir && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
@@ -17,6 +19,7 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -24,6 +27,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

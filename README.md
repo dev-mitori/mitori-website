@@ -22,7 +22,16 @@ The page follows the outline in the "Mitori offer and price proposal" doc, selli
 
 **After buying.** Each page language has its own Polar checkout link, whose success URL is that language's thanks page: `https://getmitori.com/thanks/?checkout_id={CHECKOUT_ID}`, or `/de/thanks/` and `/pt-br/thanks/` with the same query (the return URL is `https://getmitori.com/#pricing`). The thanks page tells buyers where their key is and how to activate it.
 
-**Download.** The page reads https://updates.getmitori.com/stable/latest.json, which publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) writes, and offers that version's download with its notes (`src/lib/release.ts`). A new release needs no change here. Without JavaScript or the feed, the button still forwards to the current download.
+**Download.** The home and thanks pages share an explicit Windows, Apple Silicon macOS and x86_64 Linux chooser. Publishing a release in [dev-mitori/mitori-releases](https://github.com/dev-mitori/mitori-releases) advances each available target independently:
+
+- Windows retains https://updates.getmitori.com/stable/latest.json and its existing EXE/MSIX parsing and fallback download. An additive MSIX URL takes precedence when present.
+- macOS reads https://updates.getmitori.com/stable/macos-aarch64/latest.json; Linux reads https://updates.getmitori.com/stable/linux-x86_64/latest.json. These use Tauri metadata plus an initial-install download object with URL, package (dmg/appimage), SHA-256, status (preview/supported) and optional minimumSystem text. The website links that initial package, never the Mac updater archive.
+- Each request updates independently. Missing/invalid macOS or Linux metadata leaves that target unavailable; it never becomes a Windows download. Preview labels describe validation separately from the stable channel.
+- Platform requirements, installation/security approval, writable AppImage location and FUSE prerequisites are localised. Feed-supplied minimumSystem text overrides the provisional requirement, so a raised minimum is advertised accurately; keep this technical text language-neutral.
+
+The hero and demo trial buttons lead to this chooser rather than assuming Windows. Without JavaScript the prerendered Windows link still forwards to the existing current-download redirect.
+
+**Checks.** Run `npm test` for the public release-data boundary, `npx playwright install chromium` once and `npm run test:ui` for the actual website UI, then `npm run build` to type-check, bundle and prerender all six pages. Browser tests intercept only the external update feeds and use fresh browser contexts; they do not download installers or contact production analytics.
 
 **Magic UI.** Components are copied into `src/components/magicui/` from the Magic UI registry, as the shadcn CLI would; their keyframes are at the end of `src/index.css`. To add one: `npx shadcn@latest add "https://magicui.design/r/<name>.json"`, or copy its source from the registry.
 
@@ -38,10 +47,9 @@ PostHog web analytics (EU, the same project as the app), only on getmitori.com, 
 |---|---|---|
 | `buy_clicked` | a Buy button (to the Polar checkout) | `placement` (hero, pricing), `currency`, `price` |
 | `purchase_completed` | the thank-you page opens with a Polar `checkout_id` | `checkout_id` |
-| `download_clicked` | a download button | `version`, `package` (exe, msix), `placement` (hero, download, thanks) |
+| `download_clicked` | an actual package download link | `platform` (windows, macos, linux), `version`, `package` (exe, msix, dmg, appimage), `placement` (download, thanks) |
 | `interest_submitted` | the "Also interested?" form is sent | `email` (optional), `wants_call`, `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` |
 | `interest_coach_review`, `interest_annotation_pack`, `interest_coach_licence`, `interest_mac` | with `interest_submitted`, one per ticked box | `email` |
-| `mac_interest_clicked` | "Tell me when it's on Mac" in the FAQ (ticks the Mac box) | |
 | `faq_opened` | a FAQ answer is opened | `question` (in English, whatever the page language) |
 | `theme_changed` | the theme switch | `theme` (system, light, dark) |
 | `language_changed` | the language switcher or the language hint | `from`, `to` (en, de, pt-BR), `placement` (switcher, hint) |

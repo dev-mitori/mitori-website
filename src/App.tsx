@@ -5,33 +5,32 @@ import { DotPattern } from "@/components/magicui/dot-pattern";
 import { MagicCard } from "@/components/magicui/magic-card";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { AppScreenshot, LiveDemo, VideoCredit } from "@/components/AppDemo";
-import { InterestForm, presetInterest } from "@/components/Interest";
+import { InterestForm } from "@/components/Interest";
+import { PlatformDownloads } from "@/components/PlatformDownloads";
 import { LanguageHint, LanguageSwitch } from "@/components/Language";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { DICTIONARIES, useI18n } from "@/i18n";
 import { track } from "@/lib/analytics";
 import { buyPrice, CHECKOUT_URL, CONTACT, currency, formatPrices, FOUNDER_LIMIT, FOUNDER_OPEN } from "@/lib/offer";
-import { DOWNLOAD_FALLBACK, useLatestRelease, type Release } from "@/lib/release";
 import { cn } from "@/lib/utils";
 
 const FFMPEG_LICENSE = "https://github.com/dev-mitori/mitori-releases/releases/latest/download/ffmpeg-LICENSE.txt";
 const FFMPEG_NOTICE = "https://github.com/dev-mitori/mitori-releases/releases/latest/download/ffmpeg-NOTICE.txt";
 
 export function App() {
-  const release = useLatestRelease();
   return (
     <div className="min-h-screen overflow-x-clip bg-ink text-fg antialiased">
       <Nav />
       <main>
-        <Hero release={release} />
+        <Hero />
         <Problem />
         <HowItWorks />
-        <TryIt release={release} />
+        <TryIt />
         <BuiltForGrappling />
         <Pricing />
         <Privacy />
-        <Download release={release} />
+        <Download />
         <Faq />
       </main>
       <Footer />
@@ -50,10 +49,6 @@ function Section({ id, eyebrow, title, children, className }: { id?: string; eye
       <div className="mt-12">{children}</div>
     </section>
   );
-}
-
-function downloadClicked(release: Release | null, placement: string) {
-  track("download_clicked", { version: release?.version ?? null, package: release?.package ?? null, placement });
 }
 
 /** Prices in analytics stay in one format whatever the page language: €49, $49. */
@@ -100,7 +95,7 @@ function Nav() {
   );
 }
 
-function Hero({ release }: { release: Release | null }) {
+function Hero() {
   const { t, prices } = useI18n();
   return (
     <section id="top" className="relative isolate px-6 pt-20 pb-16 sm:pt-28">
@@ -137,8 +132,7 @@ function Hero({ release }: { release: Release | null }) {
             <ShimmerButton
               type="button"
               onClick={() => {
-                downloadClicked(release, "hero");
-                location.href = release?.href ?? DOWNLOAD_FALLBACK;
+                location.hash = "download";
               }}
               background="linear-gradient(135deg, var(--cta-from), var(--cta-to))"
               shimmerColor="var(--cta-shimmer)"
@@ -213,7 +207,7 @@ function HowItWorks() {
   );
 }
 
-function TryIt({ release }: { release: Release | null }) {
+function TryIt() {
   const { t: { tryIt }, lang } = useI18n();
   return (
     <Section id="demo" eyebrow={tryIt.eyebrow} title={tryIt.title}>
@@ -221,8 +215,7 @@ function TryIt({ release }: { release: Release | null }) {
         <LiveDemo
           buyHref={CHECKOUT_URL[lang]}
           onDownload={() => {
-            downloadClicked(release, "demo");
-            location.href = release?.href ?? DOWNLOAD_FALLBACK;
+            location.hash = "download";
           }}
         />
       </BlurFade>
@@ -328,45 +321,11 @@ function Privacy() {
   );
 }
 
-function Download({ release }: { release: Release | null }) {
+function Download() {
   const { download } = useI18n().t;
-  const msix = release?.package === "msix";
   return (
     <Section id="download" eyebrow={download.eyebrow} title={download.title}>
-      <div className="grid gap-12 lg:grid-cols-2">
-        <BlurFade inView>
-          {/* Without JavaScript or the feed, the link still forwards to the current download. */}
-          <a
-            href={release?.href ?? DOWNLOAD_FALLBACK}
-            onClick={() => downloadClicked(release, "download")}
-            className="inline-flex h-12 items-center rounded-full bg-fg px-6 font-semibold text-ink transition hover:opacity-85"
-          >
-            {release ? download.buttonVersion(release.version) : download.button}
-          </a>
-          {release && <p className="mt-3 text-sm text-muted">{download.released(release.version, release.date)}</p>}
-          <p className="mt-1 text-sm text-muted">{download.requirements}</p>
-
-          <h3 className="mt-10 font-medium text-fg">{download.installing}</h3>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-soft marker:text-muted">
-            {(msix ? download.msix : download.exe).map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-          <p className="mt-4 text-sm text-muted">{download.updates}</p>
-        </BlurFade>
-        {release && release.notes.length > 0 && (
-          <BlurFade inView delay={0.1}>
-            <div className="rounded-2xl border border-line bg-panel p-6">
-              <h3 className="font-medium text-fg">{download.whatsNew(release.version)}</h3>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-soft marker:text-muted [&_code]:text-fg [&_strong]:text-fg">
-                {release.notes.map((note, i) => (
-                  <li key={i} dangerouslySetInnerHTML={{ __html: note }} />
-                ))}
-              </ul>
-            </div>
-          </BlurFade>
-        )}
-      </div>
+      <BlurFade inView><PlatformDownloads placement="download" /></BlurFade>
     </Section>
   );
 }
@@ -385,11 +344,7 @@ function Faq() {
         <>
           {faq.mac.a}{" "}
           <a
-            href="#interest"
-            onClick={() => {
-              track("mac_interest_clicked");
-              presetInterest("interest_mac");
-            }}
+            href="#download"
             className="text-accent underline underline-offset-4"
           >
             {faq.mac.link}

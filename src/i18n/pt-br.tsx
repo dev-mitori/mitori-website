@@ -11,10 +11,10 @@ export const ptBr: Dictionary = {
     home: {
       title: "Mitori: estude as suas lutas gravadas de Jiu-Jitsu",
       description:
-        "Mitori é um app para Windows feito para atletas de Jiu-Jitsu e grappling: marque o que aconteceu nas suas lutas gravadas, veja o que funciona para você e mantenha uma lista curta de pontos a trabalhar. Seus vídeos ficam no seu computador.",
+        "Mitori é um app para computador feito para atletas de Jiu-Jitsu e grappling: marque o que aconteceu nas suas lutas gravadas, veja o que funciona para você e mantenha uma lista curta de pontos a trabalhar. Seus vídeos ficam no seu computador.",
       ogTitle: "Mitori: estude as suas lutas gravadas",
       ogDescription:
-        "Marque o que aconteceu, veja o que funciona e mantenha uma lista curta de pontos a trabalhar. Um app para Windows feito para quem treina. Seus vídeos ficam no seu computador.",
+        "Marque o que aconteceu, veja o que funciona e mantenha uma lista curta de pontos a trabalhar. Um app para computador feito para quem treina. Seus vídeos ficam no seu computador.",
     },
     thanks: {
       title: "Obrigado por comprar o Mitori",
@@ -40,12 +40,12 @@ export const ptBr: Dictionary = {
   hero: {
     founderBadge: (founder: string, limit: number) => `✦ Preço de fundador ${founder} para os primeiros ${limit} compradores`,
     title: "Estude as suas lutas gravadas.",
-    lead: "Mitori é um app para Windows feito para atletas de Jiu-Jitsu e grappling. Marque o que aconteceu, veja o que funciona para você e mantenha uma lista curta de pontos a trabalhar.",
+    lead: "Mitori é um app para computador feito para atletas de Jiu-Jitsu e grappling. Marque o que aconteceu, veja o que funciona para você e mantenha uma lista curta de pontos a trabalhar.",
     leadStrong: "Seus vídeos ficam no seu computador.",
     trial: "Baixe o teste grátis de 7 dias",
     smallFounder: (p: Prices, limit: number) =>
-      `Windows 10 e 11. ${p.founder} para os primeiros ${limit} compradores, depois ${p.licence}. Reembolso em até 30 dias.`,
-    small: (p: Prices) => `Windows 10 e 11. ${p.licence} uma única vez. Reembolso em até 30 dias.`,
+      `Windows, além de prévias para macOS e Linux quando disponíveis. ${p.founder} para os primeiros ${limit} compradores, depois ${p.licence}. Reembolso em até 30 dias.`,
+    small: (p: Prices) => `Windows, além de prévias para macOS e Linux quando disponíveis. ${p.licence} uma única vez. Reembolso em até 30 dias.`,
   },
   problem: {
     eyebrow: "O problema",
@@ -88,11 +88,11 @@ export const ptBr: Dictionary = {
     starting: "Iniciando o Mitori…",
     start: "▶ Experimente ao vivo no navegador",
     notices: {
-      import: "Para importar os seus próprios vídeos, você precisa do app para Windows. Experimente com os seus vídeos no teste grátis de 7 dias.",
+      import: "Para importar os seus próprios vídeos, você precisa do app para computador. Experimente com os seus vídeos no teste grátis de 7 dias.",
       buy: "Esta é a demonstração no seu navegador. A compra é feita nesta página.",
-      relink: "No app para Windows, os seus vídeos ficam no seu computador. A demonstração não tem nada para vincular de novo.",
-      folder: "No app para Windows, a sua biblioteca é uma pasta no seu computador. A demonstração a mantém nesta aba até você recarregar.",
-      licence: "As chaves de licença são inseridas no app para Windows.",
+      relink: "No app para computador, os seus vídeos ficam no seu computador. A demonstração não tem nada para vincular de novo.",
+      folder: "No app para computador, a sua biblioteca é uma pasta no seu computador. A demonstração a mantém nesta aba até você recarregar.",
+      licence: "As chaves de licença são inseridas no app para computador.",
     },
     buy: "Comprar o Mitori",
     trial: "Baixar o teste grátis",
@@ -127,8 +127,8 @@ export const ptBr: Dictionary = {
     points: [
       "Todas as funções, sem planos",
       "12 meses de atualizações, incluindo as grandes",
-      "Até 3 computadores com Windows",
-      "Teste grátis de 7 dias",
+      "3 ativações compartilhadas entre Windows, macOS e Linux",
+      "Teste grátis de 7 dias por instalação do sistema operacional",
       "Reembolso em até 30 dias, sem perguntas",
       "A versão que você tem é sua para sempre",
     ],
@@ -143,7 +143,7 @@ export const ptBr: Dictionary = {
       interest_coach_review: "Um faixa-preta analisar uma das minhas lutas no Mitori",
       interest_annotation_pack: "Lutas de alto nível anotadas para uma guarda",
       interest_coach_licence: "Sou professor e quero analisar as lutas dos meus alunos",
-      interest_mac: "Me avise quando o Mitori estiver no Mac",
+      interest_mac: "Me avise quando a prévia para Mac for verificada",
     },
     call: "Topo uma conversa de 20 minutos sobre como estudo as minhas lutas",
     email: "E-mail",
@@ -167,10 +167,33 @@ export const ptBr: Dictionary = {
   download: {
     eyebrow: "Baixar",
     title: "Experimente o Mitori grátis por 7 dias.",
-    button: "Baixar para Windows",
-    buttonVersion: (version: string) => `Baixar o Mitori ${version} para Windows`,
+    platformLabel: "Sistema operacional",
+    platforms: { windows: "Windows", macos: "macOS · Apple Silicon", linux: "Linux · x86_64" },
+    button: (platform: string) => `Baixar para ${platform}`,
+    buttonVersion: (version: string, platform: string) => `Baixar o Mitori ${version} para ${platform}`,
+    unavailable: "O download para este sistema está indisponível no momento. Tente novamente mais tarde.",
     released: (version: string, date: string) => `Versão ${version}, lançada em ${date}.`,
-    requirements: "Windows 10 (versão 2004 ou mais recente) ou Windows 11.",
+    requirements: {
+      windows: "Windows 10 (versão 2004 ou mais recente) ou Windows 11.",
+      macos: "Macs com Apple Silicon, provisoriamente a partir do macOS 13.3. Macs Intel não estão incluídos.",
+      linux: "x86_64. Sistemas iniciais: Ubuntu 24.04 e 26.04; outras distribuições ainda não foram verificadas.",
+    },
+    preview: "Prévia",
+    previewNotes: {
+      macos: "Prévia não verificada. Ainda não testamos em um Mac. A instalação, a reprodução e as atualizações podem ter falhas.",
+      linux: "A instalação, a reprodução e as atualizações ainda estão sendo verificadas nos sistemas iniciais.",
+    },
+    dmg: [
+      <>Abra o DMG e arraste o Mitori para Aplicativos.</>,
+      <>Abra o Mitori. Se o macOS bloquear, leia o aviso e autorize em <B>Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim</B>.</>,
+      <>A prévia tem assinatura ad-hoc, sem notarização da Apple. Depois, o Mitori pergunta onde guardar a sua biblioteca.</>,
+    ],
+    appimage: [
+      <>Salve o AppImage em uma pasta com permissão de escrita, para que o Mitori possa instalar as atualizações ali.</>,
+      <>Nas propriedades do arquivo, permita a execução como programa e abra o arquivo.</>,
+      <>Se o sistema exigir FUSE, instale o pacote de compatibilidade FUSE 2 (<Code>libfuse2t64</Code> no Ubuntu 24.04). Depois, o Mitori pergunta onde guardar a sua biblioteca.</>,
+    ],
+    libraryTransfer: "Vai mover a sua biblioteca? Termine ou cancele todas as importações, feche o Mitori e copie a pasta inteira da biblioteca. O app de destino precisa entender essa versão da biblioteca; atualize-o se for solicitado.",
     installing: "Instalação",
     msix: [
       <>O seu navegador baixa o <Code>Mitori.appinstaller</Code>. Abra o arquivo.</>,
@@ -192,9 +215,9 @@ export const ptBr: Dictionary = {
     eyebrow: "Perguntas frequentes",
     title: "Perguntas",
     mac: {
-      q: "Existe versão para Mac?",
-      a: "Ainda não, por enquanto o Mitori é só para Windows.",
-      link: "Me avise quando estiver no Mac",
+      q: "O Mitori funciona no macOS e no Linux?",
+      a: "As prévias para Macs com Apple Silicon e Linux x86_64 aparecem em Downloads quando os pacotes estão disponíveis. Elas continuam como prévias até a verificação nos sistemas de destino.",
+      link: "Ver downloads por sistema",
     },
     phone: {
       q: "Funciona no celular?",
@@ -215,8 +238,8 @@ export const ptBr: Dictionary = {
     },
     refund: { q: "Posso pedir reembolso?", a: "Sim, em até 30 dias após a compra, sem perguntas." },
     computers: {
-      q: "Em quantos computadores posso usar?",
-      a: "Em até 3 computadores com Windows, para uma pessoa. Ao trocar de computador, uma vaga é liberada.",
+      q: "Quantas instalações posso ativar?",
+      a: "Três instalações de sistemas operacionais no total entre Windows, macOS e Linux, para uma pessoa. Dual boot usa duas ativações. Desative uma ativação antiga para liberar a vaga.",
     },
   },
   footer: {
@@ -239,12 +262,11 @@ export const ptBr: Dictionary = {
         hora.
       </>,
     ],
-    download: "Baixar o Mitori para Windows",
-    downloadVersion: (version: string) => `Baixar o Mitori ${version} para Windows`,
     help: (email: ReactNode) => (
       <>
-        A sua chave funciona em até 3 computadores. Para mudar de computador, desative-a primeiro nas Configurações ou libere um
-        computador no portal do cliente da Polar (o link está no mesmo e-mail). Algo errado? Escreva para {email}.
+        A sua chave tem três ativações compartilhadas entre Windows, macOS e Linux. Cada instalação do sistema operacional conta
+        separadamente, inclusive em dual boot. Desative uma ativação antiga nas Configurações ou no portal do cliente da Polar
+        (o link está no mesmo e-mail) para liberar a vaga. Algo errado? Escreva para {email}.
       </>
     ),
   },
